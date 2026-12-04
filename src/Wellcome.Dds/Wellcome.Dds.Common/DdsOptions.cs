@@ -72,6 +72,14 @@
         /// identifier as sent, and not processed. Turn off once senders are fixed.
         /// </summary>
         public bool AcceptManifestationLevelWorkflowIdentifiers { get; set; } = true;
+        /// <summary>
+        /// What /text/alto returns when the METS lists an ALTO file for an asset but that file is not in
+        /// the stored bag. This is a fault in the stored data, so by default (false) it is a 500, which
+        /// tells it apart from an asset that has no ALTO (404). Set to true to return 404 instead, with a
+        /// problem body that still names the fault, e.g. while a known batch of incomplete bags is
+        /// being re-ingested and the 500s only set off alarms.
+        /// </summary>
+        public bool MissingAltoFileReturns404 { get; set; } = false;
         public string? DashboardPushBornDigitalQueue { get; set; }
         public string? DashboardPushDigitisedQueue { get; set; }
         

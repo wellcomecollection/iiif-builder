@@ -130,6 +130,19 @@ namespace Wellcome.Dds.Server.Controllers
                     var stream = await asset.WorkStore.GetStreamForPathAsync(asset.RelativeAltoPath);
                     return File(stream, "text/xml");
                 }
+                catch (FileNotFoundException) when (ddsOptions.MissingAltoFileReturns404)
+                {
+                    // The METS lists an ALTO file for this asset, but the stored bag does not contain it
+                    // (the work store throws FileNotFoundException when a path is not in the storage map).
+                    // That is a fault in the stored data, and by default it stays a 500 (below). With the
+                    // option on it is a 404, but a problem response rather than the plain "No ALTO file"
+                    // 404, so the two cases can still be told apart.
+                    logger.LogWarning(
+                        "ALTO file listed in METS is not in the stored bag: {manifestationIdentifier}/{assetIdentifier}, {relativeAltoPath}",
+                        manifestationIdentifier.LogSafe(), assetIdentifier.LogSafe(), asset.RelativeAltoPath);
+                    return Problem("The METS lists an ALTO file for this asset, but it is not in the stored bag",
+                        null, 404, "ALTO file missing from storage", null);
+                }
                 catch (Exception ex)
                 {
                     logger.LogError(ex, "Cannot stream ALTO: {manifestationIdentifier}/{assetIdentifier}", 

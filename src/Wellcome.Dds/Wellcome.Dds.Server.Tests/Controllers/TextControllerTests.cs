@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Utils.Storage;
+using Wellcome.Dds.AssetDomain;
 using Wellcome.Dds.AssetDomain.Mets;
 using Wellcome.Dds.Common;
 using Wellcome.Dds.Server.Controllers;
@@ -119,6 +120,63 @@ namespace Wellcome.Dds.Server.Tests.Controllers
 
             result.Should().BeOfType<NotFoundObjectResult>();
         }
+
+        [Fact]
+        public async Task Alto_Returns500_WhenAltoFileNotInBag_ByDefault()
+        {
+            SetUpManifestationWhoseAltoFileThrows(
+                new FileNotFoundException("File not present in storage map: alto/b31492290_0001.xml"));
+
+            var result = await sut.Alto("b31492290", "b31492290_0001.jp2");
+
+            result.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
+        }
+
+        [Fact]
+        public async Task Alto_Returns404Problem_WhenAltoFileNotInBag_AndOptionSet()
+        {
+            SetUpManifestationWhoseAltoFileThrows(
+                new FileNotFoundException("File not present in storage map: alto/b31492290_0001.xml"));
+            var controller = MakeController(new DdsOptions { MissingAltoFileReturns404 = true });
+
+            var result = await controller.Alto("b31492290", "b31492290_0001.jp2");
+
+            // A problem response, not the plain NotFound an asset without ALTO gets
+            var objectResult = result.Should().BeOfType<ObjectResult>().Subject;
+            objectResult.StatusCode.Should().Be(404);
+            objectResult.Value.Should().BeOfType<ProblemDetails>()
+                .Which.Title.Should().Be("ALTO file missing from storage");
+        }
+
+        [Fact]
+        public async Task Alto_Returns500_WhenStreamFailsForAnotherReason_EvenWithOptionSet()
+        {
+            SetUpManifestationWhoseAltoFileThrows(new IOException("S3 read failed"));
+            var controller = MakeController(new DdsOptions { MissingAltoFileReturns404 = true });
+
+            var result = await controller.Alto("b31492290", "b31492290_0001.jp2");
+
+            result.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
+        }
+
+        private void SetUpManifestationWhoseAltoFileThrows(Exception exception)
+        {
+            var ddsId = MakeIdentity("b31492290");
+            A.CallTo(() => identityService.GetIdentity("b31492290")).Returns(ddsId);
+            var workStore = A.Fake<IWorkStore>();
+            A.CallTo(() => workStore.GetStreamForPathAsync("alto/b31492290_0001.xml")).Throws(exception);
+            var physicalFile = A.Fake<IPhysicalFile>();
+            A.CallTo(() => physicalFile.StorageIdentifier).Returns("b31492290_0001.jp2");
+            A.CallTo(() => physicalFile.RelativeAltoPath).Returns("alto/b31492290_0001.xml");
+            A.CallTo(() => physicalFile.WorkStore).Returns(workStore);
+            var manifestation = A.Fake<IManifestation>();
+            A.CallTo(() => manifestation.Sequence).Returns(new List<IPhysicalFile> { physicalFile });
+            A.CallTo(() => metsRepository.GetAsync(ddsId)).Returns(manifestation);
+        }
+
+        private TextController MakeController(DdsOptions options) =>
+            new(A.Fake<IStorage>(), Options.Create(options), metsRepository,
+                new NullLogger<TextController>(), identityService);
 
         private static DdsIdentity MakeIdentity(string value) =>
             new()
