@@ -23,11 +23,6 @@ namespace Wellcome.Dds.Identifiers
         /// </summary>
         private static readonly Regex BNumberLike = new Regex("^b[0-9]{7}[0-9xa]?$", RegexOptions.IgnoreCase);
 
-        /// <summary>
-        /// FOLIO instance HRID, e.g., in00012345 (the default FOLIO prefix "in" plus a zero-padded sequence).
-        /// </summary>
-        private static readonly Regex FolioInstanceHrid = new Regex("^in[0-9]{5,}$", RegexOptions.IgnoreCase);
-
         public static List<IdentifierCandidate> GetCandidates(string? identifier)
         {
             var candidates = new List<IdentifierCandidate>();
@@ -70,7 +65,8 @@ namespace Wellcome.Dds.Identifiers
                 return candidates;
             }
 
-            if (FolioInstanceHrid.IsMatch(s))
+            // generous about case here, unlike the shape test itself: this is what a dashboard user typed
+            if (s.ToLowerInvariant().IsFolioInstanceHrid())
             {
                 candidates.Add(new IdentifierCandidate(s, SourceSystems.FolioInstanceHrid, OntologyType.Work,
                     "looks like a FOLIO instance HRID"));

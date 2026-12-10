@@ -103,5 +103,32 @@ namespace Wellcome.Dds.Common.Tests
         {
             WellcomeLibraryIdentifiers.MayBeWorkIdentifier(s).Should().BeFalse();
         }
+
+        [Theory]
+        [InlineData("in00012345")]
+        [InlineData("in00008747836")]
+        [InlineData("in12345")]
+        public void IsFolioInstanceHrid_True_For_Hrid_Shape(string id)
+        {
+            id.IsFolioInstanceHrid().Should().BeTrue();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        [InlineData("IN00012345")]          // lowercase only
+        [InlineData("in1234")]              // too short
+        [InlineData("in00012345_0001")]     // a volume within an HRID package, not the HRID
+        [InlineData("in00012345\n")]
+        [InlineData(" in00012345")]
+        [InlineData("ho00012345")]          // another FOLIO record type
+        [InlineData("b12345672")]
+        [InlineData("PPCRI/D/4/2")]
+        [InlineData("INV/1/2")]
+        public void IsFolioInstanceHrid_False_For_Anything_Else(string? id)
+        {
+            id.IsFolioInstanceHrid().Should().BeFalse();
+        }
     }
 }

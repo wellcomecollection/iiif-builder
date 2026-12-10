@@ -13,6 +13,11 @@ namespace Wellcome.Dds.Common
         private static readonly Regex VariantsOf7DigitBNumber = new Regex(@".?b?([0-9]{7})(\w?)");
 
         /// <summary>
+        /// FOLIO instance HRID, e.g., in00012345 (the default FOLIO prefix "in" plus a zero-padded sequence).
+        /// </summary>
+        private static readonly Regex FolioInstanceHrid = new Regex(@"\Ain[0-9]{5,}\z");
+
+        /// <summary>
         /// /player/b12345678
         /// /player/b1234567
         /// /player/b1234567a
@@ -131,6 +136,24 @@ namespace Wellcome.Dds.Common
             return Regex.IsMatch(s, "\\Ab[0-9x]{7,9}\\z", RegexOptions.IgnoreCase);
         }
         
+        /// <summary>
+        /// Does this string have the shape of a FOLIO instance HRID, e.g., in00012345?
+        ///
+        /// This is a test of shape only. It says nothing about where the object was digitised or
+        /// which storage space it is in: do not use it to mean "came through Goobi".
+        ///
+        /// Deliberately stricter than <see cref="IsBNumber"/>: lowercase only, as Goobi stamps it
+        /// (RFC 091), so that an archive reference is not mistaken for one. There is no check digit.
+        /// Callers that take user input should lowercase it first.
+        /// </summary>
+        public static bool IsFolioInstanceHrid(this string? s)
+        {
+            if (String.IsNullOrWhiteSpace(s))
+                return false;
+
+            return FolioInstanceHrid.IsMatch(s);
+        }
+
         public static int ToShortBNumber(this string? bNumber)
         {
             return GetShortBNumber(bNumber);
