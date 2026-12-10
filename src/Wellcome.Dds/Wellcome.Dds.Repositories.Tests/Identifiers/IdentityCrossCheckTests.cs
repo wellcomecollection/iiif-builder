@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using System.Threading.Tasks;
 using FakeItEasy;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -51,14 +52,14 @@ public class IdentityCrossCheckTests
     }
 
     [Fact]
-    public void Agrees_When_Both_Routes_Reach_The_Same_Work()
+    public async Task Agrees_When_Both_Routes_Reach_The_Same_Work()
     {
         // Arrange
         RegistryHasMetsRow("b30074976");
         CatalogueRedirectsMetsWorkTo(PublicWorkId, "sierra-system-number", "mets");
 
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Agree);
@@ -68,14 +69,14 @@ public class IdentityCrossCheckTests
     }
 
     [Fact]
-    public void Disagrees_When_The_Routes_Reach_Different_Works()
+    public async Task Disagrees_When_The_Routes_Reach_Different_Works()
     {
         // Arrange
         RegistryHasMetsRow("b30074976");
         CatalogueRedirectsMetsWorkTo("another1", "sierra-system-number");
 
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Disagree);
@@ -84,24 +85,24 @@ public class IdentityCrossCheckTests
     }
 
     [Fact]
-    public void Registry_Only_When_The_Search_Gave_No_Work()
+    public async Task Registry_Only_When_The_Search_Gave_No_Work()
     {
         // Arrange
         RegistryHasMetsRow("b30074976");
         CatalogueRedirectsMetsWorkTo(PublicWorkId, "sierra-system-number");
 
         // Act
-        var result = sut.Check(Digitised(), null);
+        var result = await sut.Check(Digitised(), null);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.RegistryOnly);
     }
 
     [Fact]
-    public void Search_Only_When_The_Registry_Has_No_Row()
+    public async Task Search_Only_When_The_Registry_Has_No_Row()
     {
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.SearchOnlyNoRegistryRow);
@@ -112,7 +113,7 @@ public class IdentityCrossCheckTests
     [Theory]
     [InlineData(HttpStatusCode.NotFound)]
     [InlineData(HttpStatusCode.Gone)]
-    public void Search_Only_When_The_Catalogue_Has_No_Work_At_The_Canonical_Id(HttpStatusCode statusCode)
+    public async Task Search_Only_When_The_Catalogue_Has_No_Work_At_The_Canonical_Id(HttpStatusCode statusCode)
     {
         // Arrange
         RegistryHasMetsRow("b30074976");
@@ -120,7 +121,7 @@ public class IdentityCrossCheckTests
             .ThrowsAsync(new HttpRequestException("no work", null, statusCode));
 
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.SearchOnlyNoWorkAtCanonicalId);
@@ -128,24 +129,24 @@ public class IdentityCrossCheckTests
     }
 
     [Fact]
-    public void Neither_When_No_Route_Finds_A_Work()
+    public async Task Neither_When_No_Route_Finds_A_Work()
     {
         // Act
-        var result = sut.Check(Digitised(), null);
+        var result = await sut.Check(Digitised(), null);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Neither);
     }
 
     [Fact]
-    public void A_Failing_Registry_Is_Reported_And_Does_Not_Throw()
+    public async Task A_Failing_Registry_Is_Reported_And_Does_Not_Throw()
     {
         // Arrange
         A.CallTo(() => identifiersApi.GetSiblingsBySourceIdentifier(A<string>._, A<string>._, A<string>._))
             .ThrowsAsync(new IdentifiersApiException("https://example.org/", HttpStatusCode.Forbidden, null));
 
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Error);
@@ -153,7 +154,7 @@ public class IdentityCrossCheckTests
     }
 
     [Fact]
-    public void A_Failing_Catalogue_Is_Reported_And_Does_Not_Throw()
+    public async Task A_Failing_Catalogue_Is_Reported_And_Does_Not_Throw()
     {
         // Arrange
         RegistryHasMetsRow("b30074976");
@@ -161,20 +162,52 @@ public class IdentityCrossCheckTests
             .ThrowsAsync(new HttpRequestException("bad gateway", null, HttpStatusCode.BadGateway));
 
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Error);
     }
 
     [Fact]
-    public void Skipped_Without_Asking_When_The_Identifiers_Api_Is_Not_Enabled()
+    public async Task A_Registry_That_Does_Not_Answer_Is_Given_Up_On()
+    {
+        // Arrange
+        sut.Timeout = System.TimeSpan.FromMilliseconds(50);
+        A.CallTo(() => identifiersApi.GetSiblingsBySourceIdentifier(A<string>._, A<string>._, A<string>._))
+            .Returns(new TaskCompletionSource<IdentifierSet>().Task); // never completes
+
+        // Act
+        var result = await sut.Check(Digitised(), PublicWorkId);
+
+        // Assert
+        result.Outcome.Should().Be(IdentityCrossCheckOutcome.Error);
+        result.Error.Should().Contain("No answer within");
+    }
+
+    [Fact]
+    public async Task A_Catalogue_That_Does_Not_Answer_Is_Given_Up_On()
+    {
+        // Arrange
+        sut.Timeout = System.TimeSpan.FromMilliseconds(50);
+        RegistryHasMetsRow("b30074976");
+        A.CallTo(() => catalogue.GetWorkByWorkId(MetsCanonicalId))
+            .Returns(new TaskCompletionSource<Work>().Task);
+
+        // Act
+        var result = await sut.Check(Digitised(), PublicWorkId);
+
+        // Assert
+        result.Outcome.Should().Be(IdentityCrossCheckOutcome.Error);
+    }
+
+    [Fact]
+    public async Task Skipped_Without_Asking_When_The_Identifiers_Api_Is_Not_Enabled()
     {
         // Arrange
         A.CallTo(() => identifiersApi.IsEnabled).Returns(false);
 
         // Act
-        var result = sut.Check(Digitised(), PublicWorkId);
+        var result = await sut.Check(Digitised(), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Skipped);
@@ -183,14 +216,14 @@ public class IdentityCrossCheckTests
     }
 
     [Fact]
-    public void Asks_The_Registry_For_An_Archive_Reference_As_The_Package_Identifier()
+    public async Task Asks_The_Registry_For_An_Archive_Reference_As_The_Package_Identifier()
     {
         // Arrange
         RegistryHasMetsRow("PPCRI/A/1");
         CatalogueRedirectsMetsWorkTo(PublicWorkId, "calm-record-id", "calm-ref-no");
 
         // Act - as it arrives in a workflow message
-        var result = sut.Check(ParsingIdentityService.Parse("PPCRI_A_1"), PublicWorkId);
+        var result = await sut.Check(ParsingIdentityService.Parse("PPCRI_A_1"), PublicWorkId);
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Agree);
@@ -208,7 +241,7 @@ public class IdentityCrossCheckTests
     // a work from the other kind of system
     [InlineData("b30074976", "calm-record-id", false)]
     [InlineData("PPCRI/A/1", "sierra-system-number", false)]
-    public void Stored_Source_Is_Judged_By_The_Identifier_Types_On_The_Work(
+    public async Task Stored_Source_Is_Judged_By_The_Identifier_Types_On_The_Work(
         string package, string identifierTypeOnWork, bool expectedBorneOut)
     {
         // Arrange
@@ -216,7 +249,7 @@ public class IdentityCrossCheckTests
         CatalogueRedirectsMetsWorkTo(PublicWorkId, identifierTypeOnWork, "mets");
 
         // Act
-        var result = sut.Check(ParsingIdentityService.Parse(package), PublicWorkId);
+        var result = await sut.Check(ParsingIdentityService.Parse(package), PublicWorkId);
 
         // Assert
         result.SourceBorneOut.Should().Be(expectedBorneOut);

@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Utils;
 using Wellcome.Dds.Catalogue;
@@ -19,8 +21,13 @@ namespace Wellcome.Dds.Repositories.Identifiers
     /// </summary>
     public class IdentityCrossCheck : IIdentityCrossCheck
     {
-        // Identifier types that say a work is mastered where each Source says it is. The Folio and
-        // Axiell types are here so that a migrated work is not reported as a disagreement.
+        /// <summary>
+        /// How long to wait for each of the two requests. The HTTP clients' own timeout is 100 seconds.
+        /// </summary>
+        public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);
+
+        // Identifier types from the kind of system each Source names. The Folio and Axiell types are
+        // here so that a migrated work is not reported as out of step.
         private static readonly string[] LibrarySystemTypes =
         {
             SourceSystems.SierraSystemNumber, SourceSystems.FolioInstance, SourceSystems.FolioInstanceHrid
@@ -34,6 +41,9 @@ namespace Wellcome.Dds.Repositories.Identifiers
         private readonly ICatalogue catalogue;
         private readonly ILogger<IdentityCrossCheck> logger;
 
+        /// <summary>For tests</summary>
+        public TimeSpan Timeout { get; set; } = DefaultTimeout;
+
         public IdentityCrossCheck(
             IIdentifiersApi identifiersApi,
             ICatalogue catalogue,
@@ -44,16 +54,22 @@ namespace Wellcome.Dds.Repositories.Identifiers
             this.logger = logger;
         }
 
-        public IdentityCrossCheckResult Check(DdsIdentity identity, string? searchWorkId)
+        public async Task<IdentityCrossCheckResult> Check(
+            DdsIdentity identity, string? searchWorkId, CancellationToken cancellationToken = default)
         {
             var result = new IdentityCrossCheckResult(identity.PackageIdentifier) { SearchWorkId = searchWorkId };
             try
             {
-                Compare(identity, result);
+                await Compare(identity, result, cancellationToken);
+            }
+            catch (TimeoutException)
+            {
+                result.Outcome = IdentityCrossCheckOutcome.Error;
+                result.Error = $"No answer within {Timeout.TotalSeconds} seconds";
             }
             catch (Exception ex)
             {
-                // A comparison must never get in the way of processing the workflow message.
+                // A comparison must never get in the way of whatever asked for it.
                 result.Outcome = IdentityCrossCheckOutcome.Error;
                 result.Error = ex.Message;
             }
@@ -61,7 +77,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
             return result;
         }
 
-        private void Compare(DdsIdentity identity, IdentityCrossCheckResult result)
+        private async Task Compare(DdsIdentity identity, IdentityCrossCheckResult result, CancellationToken cancellationToken)
         {
             if (!identifiersApi.IsEnabled)
             {
@@ -71,7 +87,9 @@ namespace Wellcome.Dds.Repositories.Identifiers
 
             // The registry mints the METS work under "mets" with the package identifier as its value,
             // lower-cased for archive references; the lookup is not case-sensitive.
-                        var set = identifiersApi.GetSiblingsBySourceIdentifier(SourceSystems.Mets, identity.PackageIdentifier).Result;
+                        // Neither client takes a cancellation token, so a request that is given up on is left to finish.
+            var set = await identifiersApi.GetSiblingsBySourceIdentifier(SourceSystems.Mets, identity.PackageIdentifier)
+                .WaitAsync(Timeout, cancellationToken);
             result.RegistryCanonicalId = set?.CanonicalId;
 
             Work? registryWork = null;
@@ -80,12 +98,10 @@ namespace Wellcome.Dds.Repositories.Identifiers
                 try
                 {
                     // The METS work is not public; the catalogue API redirects its id to the work it was merged into.
-                    registryWork = catalogue.GetWorkByWorkId(result.RegistryCanonicalId).Result;
+                    registryWork = await catalogue.GetWorkByWorkId(result.RegistryCanonicalId)
+                        .WaitAsync(Timeout, cancellationToken);
                 }
-                catch (AggregateException ex) when (ex.InnerException is HttpRequestException
-                                                    {
-                                                        StatusCode: HttpStatusCode.NotFound or HttpStatusCode.Gone
-                                                    })
+                catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
                 {
                     registryWork = null;
                 }

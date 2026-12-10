@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Wellcome.Dds.Common;
 
 namespace Wellcome.Dds.Identifiers
@@ -48,57 +50,29 @@ namespace Wellcome.Dds.Identifiers
 
         /// <summary>
         /// The identifier types on the work the registry led to (sierra-system-number, calm-record-id, ...).
+        /// A merged work carries the identifiers of every record merged into it.
         /// </summary>
         public IReadOnlyList<string> RegistryWorkIdentifierTypes { get; set; } = new List<string>();
 
         /// <summary>
-        /// Whether those types bear out the stored Source. Null when there is no work to judge by.
+        /// Whether those types include one from the kind of system the stored Source names. A weak
+        /// test, because of the merging: a digitised archive item's work has library identifiers too.
+        /// It is here to catch a package whose work has nothing at all from the expected kind of
+        /// system. Null when there is no work to judge by.
         /// </summary>
         public bool? SourceBorneOut { get; set; }
 
         public string? Error { get; set; }
-
-        /// <summary>
-        /// What to say on a workflow job about this result: nothing when the routes agree and the
-        /// source is borne out, or when no comparison was made. Deliberately carries no ids, so that
-        /// every job with the same outcome has the same message and they can be counted together.
-        /// </summary>
-        public string? GetJobMessage()
-        {
-            const string prefix = "Identity cross-check: ";
-            switch (Outcome)
-            {
-                case IdentityCrossCheckOutcome.Skipped:
-                    return null;
-                case IdentityCrossCheckOutcome.Agree:
-                    return SourceBorneOut == false
-                        ? prefix + "Agree, but the work's identifiers do not bear out the stored source"
-                        : null;
-                case IdentityCrossCheckOutcome.Disagree:
-                    return prefix + "Disagree: the registry and the catalogue search give different works";
-                case IdentityCrossCheckOutcome.RegistryOnly:
-                    return prefix + "RegistryOnly: the registry leads to a work but the catalogue search gave none";
-                case IdentityCrossCheckOutcome.SearchOnlyNoRegistryRow:
-                    return prefix + "SearchOnlyNoRegistryRow: the registry has no mets row for the package";
-                case IdentityCrossCheckOutcome.SearchOnlyNoWorkAtCanonicalId:
-                    return prefix + "SearchOnlyNoWorkAtCanonicalId: the catalogue has no work at the registry's canonical id";
-                case IdentityCrossCheckOutcome.Neither:
-                    return prefix + "Neither: no work by the registry or by the catalogue search";
-                case IdentityCrossCheckOutcome.Error:
-                    return prefix + "Error: the registry or the catalogue could not be asked";
-                default:
-                    return prefix + Outcome;
-            }
-        }
     }
 
     public interface IIdentityCrossCheck
     {
         /// <summary>
-        /// Compare and log. Never throws, and changes nothing: the identity passed in is only read.
+        /// Compare and log. Never throws, changes nothing (the identity passed in is only read), and
+        /// gives up after a few seconds, with the outcome Error, if the registry or the catalogue is slow.
         /// </summary>
-        /// <param name="identity">The identity of the package a workflow job is for</param>
-        /// <param name="searchWorkId">The work id the catalogue search gave on this pass, or null</param>
-        IdentityCrossCheckResult Check(DdsIdentity identity, string? searchWorkId);
+        /// <param name="identity">The identity of a package</param>
+        /// <param name="searchWorkId">The work id the catalogue search gave for it, or null</param>
+        Task<IdentityCrossCheckResult> Check(DdsIdentity identity, string? searchWorkId, CancellationToken cancellationToken = default);
     }
 }

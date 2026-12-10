@@ -498,48 +498,60 @@ workflow message takes the write path in `PersistedIdentityService`:
    set `CatalogueId` from the redirect when the registry answered, keep the search fallback when it
    did not (pipeline lag), and set `SourceValidated`.
 
-**Shadow mode is built; write mode is not.** `Dds:IdentifiersApiMode` is `Off` (the default) or
-`Shadow`. It was built in the workflow runner and not, as first planned above, on the identity
-write path: the runner has the job, so the result can be recorded on it. In `Shadow`,
-`WorkflowRunner` hands the package identity and the work the search has just given to
-`IIdentityCrossCheck` (`IdentityCrossCheck` in `Wellcome.Dds.Repositories/Identifiers`), which makes
-the two calls in step 1, compares, and logs one line. It never throws and nothing that is built
-depends on it. Only the WorkflowProcessor's staging settings turn it on. Jobs run from the
-dashboard are checked too, so one item can be checked on demand.
+**What has been built (December 2026).** The comparison, a setting that runs it in the workflow
+runner, and a sweep that runs it over an export of the identities table. Write mode is not built.
 
-Anything other than agreement is also put on the workflow job as its error, so it shows in the
-dashboard's list of errors, is counted with the other jobs that have the same outcome, and is kept
-after the logs have gone. The message has no ids in it, so that it is the same for every job with
-that outcome; the ids are in the log line and on `/dash/Identifiers/Resolve/{id}`. A job that
-already has an error keeps it, with the cross-check message added after ` | `. The job is still
-finished: a disagreement is not a failure to build.
+The plan above was to deploy `shadow` to staging on the grounds that staging sees every real
+ingest. It does not. The staging queues subscribe to the *staging* Goobi and storage topics; the
+production topics feed the staging-prod queues, which are not polled
+(iiif-builder-infrastructure, `staging/sqs.tf`). Staging would only compare test ingests, and
+against a stage registry and a production catalogue. So the setting is not turned on anywhere.
 
-Each line starts `Identity cross-check` followed by the outcome, so the lines can be found and
-counted in the logs:
+- `IIdentityCrossCheck` (`IdentityCrossCheck` in `Wellcome.Dds.Repositories/Identifiers`) is given
+  a package identity and the work id the search gave. It makes the two calls in step 1, compares,
+  and logs one line. It never throws, and gives up on either call after ten seconds.
+- `Dds:IdentifiersApiMode` is `Off` (the default) or `Shadow`. In `Shadow`, `WorkflowRunner` runs
+  the cross-check after it has refreshed or rebuilt a package. The result is only logged. It is
+  for production, once production has an Identifiers API key: that is the only place new ingests,
+  and so the first HRID packages, will be seen.
+- `IdentityCrossCheckSweep` (a manual test in `Wellcome.Dds.Repositories.Tests`) runs the same
+  comparison over a CSV export of the package rows of the identities table, taking the stored
+  `catalogue_id` as the search's answer.
 
-| Outcome | Meaning | Level |
+Each log line starts `Identity cross-check` followed by the outcome:
+
+| Outcome | Meaning |
+|---|---|
+| `Agree` | Both routes reached the same work |
+| `Disagree` | They reached different works |
+| `RegistryOnly` | The registry led to a work; the search found none or was ambiguous |
+| `SearchOnlyNoRegistryRow` | The registry has no `mets` row for the package (expected until the pipeline has seen a new bag) |
+| `SearchOnlyNoWorkAtCanonicalId` | The registry has a row, but the catalogue has no work at its canonical id (404 or 410) |
+| `Neither` | No work by either route |
+| `Error` | The registry or the catalogue could not be asked, or did not answer in time |
+
+`Agree` is logged as information, everything else as a warning.
+
+The result also says whether the stored `Source` is "borne out": whether the work the registry led
+to carries an identifier type from the matching kind of system (`sierra-system-number`,
+`folio-instance` or `folio-instance-hrid` for `sierra`; `calm-record-id` or `axiell-guid` for
+`calm`). This is a weak test, because a merged work carries the identifiers of everything merged
+into it. A package keyed on an HRID will be reported as not borne out until the parser knows the
+HRID form, because today it parses as `calm`.
+
+**The first sweep (10 December 2026)**, over the 1,454 package rows then in the production
+identities table, against the production registry and catalogue:
+
+| Outcome | Packages | What was found |
 |---|---|---|
-| `Agree` | Both routes reached the same work | Information, or Warning if the stored `Source` is not borne out |
-| `Disagree` | They reached different works | Warning |
-| `RegistryOnly` | The registry led to a work; the search found none or was ambiguous | Warning |
-| `SearchOnlyNoRegistryRow` | The registry has no `mets` row for the package (pipeline lag, or never minted) | Warning |
-| `SearchOnlyNoWorkAtCanonicalId` | The registry has a row, but the catalogue has no work at its canonical id | Warning |
-| `Neither` | No work by either route | Warning |
-| `Error` | The registry or the catalogue could not be asked | Warning |
+| `Agree` | 1,435 | |
+| `SearchOnlyNoWorkAtCanonicalId` | 10 | The METS work has been deleted from the catalogue (410). The search still finds the Sierra work, which has no IIIF location |
+| `Neither` | 7 | The METS work has been deleted and the search finds nothing |
+| `RegistryOnly` | 1 | `b32718172`: no `catalogue_id` is stored, but the search finds the work today. A stale row |
+| `Disagree` | 1 | `b33743551`: the search gives the Sierra work for that b number, which has no IIIF location; the catalogue has merged the METS work into a different work, which has |
 
-`Source` is "borne out" when the work the registry led to carries an identifier type from the
-matching kind of system: `sierra-system-number`, `folio-instance` or `folio-instance-hrid` for
-`sierra`; `calm-record-id` or `axiell-guid` for `calm`. (Archive works already carry `axiell-guid`
-and no `calm-record-id`.)
-
-The logs are kept for seven days, so agreements can only be counted for the last week. Everything
-else stays on its job until the job is run again.
-
-Deploy `shadow` to staging. Staging subscribes to the real Goobi and born-digital topics, so it
-processes every new ingest, which is the only traffic that can show anything the probes have not.
-After a few weeks of logs with no unexplained disagreements, flip to `write` on staging, then
-production once a production key exists. The storage probe is out of scope for the comparison on
-staging, for the reason in step 1.
+The stored `Source` was borne out for every package with a work. There were no errors and no
+packages the registry did not know.
 
 ### Later, when there is data to test against
 

@@ -76,10 +76,10 @@
         /// <summary>
         /// What the WorkflowProcessor does with the catalogue's identifier registry (RFC 089).
         /// Off: nothing. Shadow: when a workflow job is run, ask the registry which work the
-        /// package belongs to, compare with the answer from the catalogue search, log the result,
-        /// and put anything other than agreement on the job as its error. Nothing that is built or
-        /// served changes. Needs the IdentifiersApi section to carry a key; without one the
-        /// comparison is skipped.
+        /// package belongs to, compare with the answer from the catalogue search, and log the
+        /// result. Nothing that is built, stored or served changes. Needs the IdentifiersApi
+        /// section to carry a key; without one the comparison is skipped. Not turned on anywhere
+        /// yet: see docs/identifiers-api-and-dds-identity.md, step 3.
         /// </summary>
         public IdentifiersApiMode IdentifiersApiMode { get; set; } = IdentifiersApiMode.Off;
         public string? DashboardPushBornDigitalQueue { get; set; }

@@ -1,5 +1,6 @@
 using System;
 using System.Net.Http;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -51,16 +52,16 @@ public class IdentityCrossCheckLiveTests
     [InlineData("ARTCOO/B/15")]
     [InlineData("PPHTH/B/2/89/8/11")]
     [InlineData("PPJLE/A/5/3")]
-    public void Registry_And_Search_Agree_For_An_Existing_Item(string package)
+    public async Task Registry_And_Search_Agree_For_An_Existing_Item(string package)
     {
         if (!hasKey) return;
 
         // Arrange - as the workflow runner does
         var identity = ParsingIdentityService.Parse(package);
-        var bySearch = catalogue.GetWorkByOtherIdentifier(identity.PackageIdentifier).Result;
+        var bySearch = await catalogue.GetWorkByOtherIdentifier(identity.PackageIdentifier);
 
         // Act
-        var result = sut.Check(identity, bySearch?.Id);
+        var result = await sut.Check(identity, bySearch?.Id);
         output.WriteLine($"{package}: {result.Outcome}; search {result.SearchWorkId}; registry {result.RegistryWorkId} via {result.RegistryCanonicalId}; "
                          + $"source borne out {result.SourceBorneOut}; types {string.Join(", ", result.RegistryWorkIdentifierTypes)}; error {result.Error}");
 
