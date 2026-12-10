@@ -188,6 +188,54 @@ namespace WorkflowProcessor.Tests
         }
 
         [Fact]
+        public async Task Shadow_Mode_Does_Not_Cross_Check_A_Job_That_Did_Not_Ask_The_Catalogue()
+        {
+            // Arrange - a job that only rebuilds text: no work was looked for, so there is nothing to compare
+            var job = Job(new RunnerOptions { RebuildTextCaches = true });
+
+            // Act
+            await GetSut(IdentifiersApiMode.Shadow).ProcessJob(job);
+
+            // Assert
+            A.CallTo(() => crossCheck.Check(A<DdsIdentity>._, A<string>._, A<CancellationToken>._))
+                .MustNotHaveHappened();
+        }
+
+        [Fact]
+        public async Task Shadow_Mode_Hands_On_The_Token_That_Says_The_Service_Is_Stopping()
+        {
+            // Arrange
+            using var stopping = new CancellationTokenSource();
+            var job = Job(new RunnerOptions { RefreshFlatManifestations = true });
+
+            // Act
+            await GetSut(IdentifiersApiMode.Shadow).ProcessJob(job, stopping.Token);
+
+            // Assert
+            A.CallTo(() => crossCheck.Check(A<DdsIdentity>._, A<string>._, stopping.Token))
+                .MustHaveHappenedOnceExactly();
+        }
+
+        [Fact]
+        public async Task Shadow_Mode_Waits_For_The_Cross_Check()
+        {
+            // Arrange - a check that has not answered yet
+            var answer = new TaskCompletionSource<IdentityCrossCheckResult>();
+            A.CallTo(() => crossCheck.Check(A<DdsIdentity>._, A<string>._, A<CancellationToken>._))
+                .Returns(answer.Task);
+            var job = Job(new RunnerOptions { RefreshFlatManifestations = true });
+
+            // Act
+            var processing = GetSut(IdentifiersApiMode.Shadow).ProcessJob(job);
+
+            // Assert - the job is not done while the check is outstanding, and is once it answers
+            processing.IsCompleted.Should().BeFalse();
+            answer.SetResult(new IdentityCrossCheckResult("b30074976"));
+            await processing;
+            job.Finished.Should().BeTrue();
+        }
+
+        [Fact]
         public void Off_Is_The_Default()
         {
             new DdsOptions().IdentifiersApiMode.Should().Be(IdentifiersApiMode.Off);

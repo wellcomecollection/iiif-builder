@@ -145,8 +145,8 @@ What it shows:
   `Navigate` and shows the DDS identity, the preservation identifier(s) with recovered casing, the
   public work by both routes with an agree/disagree flag, the storage probes (naming which storage
   service was asked), and every registry candidate tried. Linked from the Manifestation and Identity pages.
-- Config section `IdentifiersApi` (`BaseUrl`, `ApiKey`). Only the dashboard registers the client;
-  the server and the two processors do not yet. The dev key is in the git-ignored
+- Config section `IdentifiersApi` (`BaseUrl`, `ApiKey`). The dashboard and the workflow processor
+  register the client; the server and the job processor do not. The dev key is in the git-ignored
   `appsettings.Development.json` and is valid on the production host. The staging key
   (`wellcome/identifiers_api/digirati/stage/api_key`) is valid only on
   `api-stage.wellcomecollection.org`; [iiif-builder-infrastructure #84](https://github.com/wellcomecollection/iiif-builder-infrastructure/pull/84)
@@ -487,8 +487,10 @@ that is step 3.
 
 ### Step 3: the registry on the identity write path, in shadow mode first
 
-Behind a config flag (suggested `Dds:IdentifiersApiMode` = `off` | `shadow` | `write`), when a
-workflow message takes the write path in `PersistedIdentityService`:
+The plan was a config flag with three modes, off, shadow and write, acting when a workflow message
+takes the write path in `PersistedIdentityService`. What was built differs: the comparison runs in
+`WorkflowRunner`, for any job that refreshes manifestations or rebuilds IIIF, and only `Off` and
+`Shadow` exist (see below). The plan, for the write mode still to come:
 
 1. `GetSiblingsBySourceIdentifier("mets", packageIdentifier)`, then the catalogue redirect on the
    METS work's canonical id, giving the registry-derived public work.
@@ -530,7 +532,17 @@ Each log line starts `Identity cross-check` followed by the outcome:
 | `Neither` | No work by either route |
 | `Error` | The registry or the catalogue could not be asked, or did not answer in time |
 
-`Agree` is logged as information, everything else as a warning.
+`Agree` and `SearchOnlyNoRegistryRow` are logged as information, unless the stored source is not
+borne out; everything else is a warning. A comparison that was not made is `Skipped`, logged at
+debug: the Identifiers API has no key, or the service was stopping.
+
+The setting takes `Off` or `Shadow`, in any case. Any other value, an empty string included, stops
+every application that reads `Dds` options from starting, so an environment variable for it must be
+left unset and not defaulted to empty.
+
+Still to decide before it is turned on: whether bulk jobs should make the comparison. It adds two
+requests to each job, and up to 20 seconds when the registry and the catalogue are slow; a large
+bulk rebuild could meet the API key's throttle, which would show as `Error` lines.
 
 The result also says whether the stored `Source` is "borne out": whether the work the registry led
 to carries an identifier type from the matching kind of system (`sierra-system-number`,

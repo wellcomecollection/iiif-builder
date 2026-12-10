@@ -7,7 +7,10 @@ namespace Wellcome.Dds.Identifiers
 {
     public enum IdentityCrossCheckOutcome
     {
-        /// <summary>The comparison was not made: the Identifiers API is not enabled here.</summary>
+        /// <summary>
+        /// The comparison was not made: the Identifiers API is not enabled here, or the service was
+        /// stopping.
+        /// </summary>
         Skipped,
         /// <summary>The registry and the catalogue search reached the same work.</summary>
         Agree,

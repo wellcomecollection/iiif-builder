@@ -80,6 +80,10 @@
         /// result. Nothing that is built, stored or served changes. Needs the IdentifiersApi
         /// section to carry a key; without one the comparison is skipped. Not turned on anywhere
         /// yet: see docs/identifiers-api-and-dds-identity.md, step 3.
+        ///
+        /// The value must be "Off" or "Shadow" (in any case), or absent. Anything else, an empty
+        /// string included, stops every application that reads these options from starting. So an
+        /// environment variable for it must not default to empty: leave it unset.
         /// </summary>
         public IdentifiersApiMode IdentifiersApiMode { get; set; } = IdentifiersApiMode.Off;
         public string? DashboardPushBornDigitalQueue { get; set; }
