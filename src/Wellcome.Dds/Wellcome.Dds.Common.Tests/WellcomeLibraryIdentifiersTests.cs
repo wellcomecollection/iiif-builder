@@ -126,7 +126,7 @@ namespace Wellcome.Dds.Common.Tests
         [InlineData("b12345672")]
         [InlineData("PPCRI/D/4/2")]
         [InlineData("INV/1/2")]
-        public void IsFolioInstanceHrid_False_For_Anything_Else(string? id)
+        public void IsFolioInstanceHrid_False_For_Anything_Else(string id)
         {
             id.IsFolioInstanceHrid().Should().BeFalse();
         }
