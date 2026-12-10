@@ -456,6 +456,18 @@ namespace Wellcome.Dds.Server.Controllers
                 {
                     return NotFound();
                 }
+                var bornDigitalManifest = BornDigitalManifestFor(work);
+                if (bornDigitalManifest != null)
+                {
+                    if (fromPresentationPath && bornDigitalManifest == referenceNumber)
+                    {
+                        // We are here because this very Manifest is not in storage: don't redirect to it again
+                        logger.LogDebug("{referenceNumber} is a born digital item with nothing in storage, return 404", referenceNumber);
+                        return NotFound();
+                    }
+                    logger.LogDebug("{referenceNumber} is born digital item {manifest}, redirecting", referenceNumber, bornDigitalManifest);
+                    return Redirect(uriPatterns.Manifest(bornDigitalManifest));
+                }
                 if (work.HasIIIFDigitalLocation())
                 {
                     logger.LogDebug("{referenceNumber} has digital location", referenceNumber);
@@ -519,6 +531,29 @@ namespace Wellcome.Dds.Server.Controllers
         private static string ManifestBNumber(Work work) =>
             work.GetDigitisedBNumbers().FirstOrDefault() ?? work.GetSierraSystemBNumbers().FirstOrDefault();
 
+        /// <summary>
+        /// The identifier of the born digital Manifest the DDS has built for this work, if there is one.
+        ///
+        /// A born digital item has a Sierra record as well as its archive record, so its work carries a
+        /// b-number, but there is no Manifest under that b-number: the Manifest is under the archive
+        /// reference. The catalogue finds the work for a reference in any casing; the manifestations
+        /// table has the reference as it is in storage.
+        /// </summary>
+        private string? BornDigitalManifestFor(Work work)
+        {
+            if (work.Id.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+            var manifestation = ddsContext.Manifestations.FirstOrDefault(mf => mf.WorkId == work.Id);
+            if (manifestation?.ManifestationIdentifier == null || manifestation.PackageIdentifier.IsBNumber())
+            {
+                // Digitised: the b-number is taken from the work, which knows whether it is one Manifest or many
+                return null;
+            }
+            return manifestation.ManifestationIdentifier;
+        }
+
         /// <summary> 
         /// IIIF 2 - Handles all archive CALM ref numbers.
         /// If this is actually a manifest it will redirect to the canonical DDS URL
@@ -540,6 +575,11 @@ namespace Wellcome.Dds.Server.Controllers
                 if (work == null)
                 {
                     return NotFound();
+                }
+                var bornDigitalManifest = BornDigitalManifestFor(work);
+                if (bornDigitalManifest != null)
+                {
+                    return Redirect(uriPatterns.Manifest(bornDigitalManifest).AsV2());
                 }
                 if (work.HasIIIFDigitalLocation())
                 {
