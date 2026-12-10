@@ -170,5 +170,49 @@ namespace Wellcome.Dds.AssetDomainRepositories.Tests.Mets
 
             manifestation.PermittedOperations.Should().Contain("embed").And.Contain("wholeImageHighResAsJpg");
         }
+
+        [Fact]
+        public async Task A_B_Number_From_Archivematica_Is_Read_As_Archivematica_Mets()
+        {
+            // How METS is read depends on what generated it and not on the form of the identifier.
+            // No such item exists today, but RFC 091 allows born-digital material keyed on a b number.
+            const string bNumber = "b12345672"; // there is no Goobi METS fixture for this one
+            var parsed = identityService.GetIdentity(bNumber);
+            var identifier = new DdsIdentity
+            {
+                Value = parsed.Value,
+                LowerCaseValue = parsed.LowerCaseValue,
+                PackageIdentifier = parsed.PackageIdentifier,
+                PackageIdentifierPathElementSafe = parsed.PackageIdentifierPathElementSafe,
+                PathElementSafe = parsed.PathElementSafe,
+                Source = parsed.Source,
+                Level = parsed.Level,
+                IsPackageLevelIdentifier = true,
+                Generator = Generator.Archivematica,
+                StorageSpace = StorageSpace.BornDigital
+            };
+            var metsRepository = new MetsRepository(
+                new SinglePackageWorkStorageFactory(workStorageFactory, "MSTEST9999"),
+                new NullLogger<MetsRepository>(),
+                Options.Create(new DdsOptions()),
+                identityService);
+
+            var resource = await metsRepository.GetAsync(identifier);
+
+            var manifestation = resource.Should().BeOfType<BornDigitalManifestation>().Subject;
+            manifestation.Sequence.Should().NotBeEmpty();
+        }
+
+        /// <summary>
+        /// Serves one package's files whatever is asked for, so that an identity of one form can be
+        /// given METS of another kind.
+        /// </summary>
+        private class SinglePackageWorkStorageFactory(IWorkStorageFactory inner, string package) : IWorkStorageFactory
+        {
+            public Task<IWorkStore> GetWorkStore(DdsIdentity identifier)
+            {
+                return inner.GetWorkStore(ParsingIdentityService.Parse(package));
+            }
+        }
     }
 }

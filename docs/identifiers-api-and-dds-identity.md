@@ -194,7 +194,7 @@ This is where the Identifiers API belongs. Proposed additional step, after the s
    so `b18304175` stays `sierra` even though its public work is a CALM record. The registry's role is
    to *validate* that (the matching `sierra-system-number` / `calm-ref-no` / `folio-instance` row
    exists for the package identifier), not to supply a different value. See
-   [What reads `Source`](#what-reads-source) for why.
+   [What reads `Source`](#what-reads-source).
 
 Two things make this additive rather than a replacement:
 
@@ -250,8 +250,8 @@ fault and null-and-log is the right response.
 
 ### What reads `Source`
 
-`DdsIdentity.Source` is `sierra` or `calm`. It is stored, shown on the dashboard's identity page,
-and nothing branches on it.
+`DdsIdentity.Source` is `sierra` or `calm`. It is stored, shown on the dashboard (the identity
+pages, bulk analyse and the statistics by source), and nothing branches on it.
 
 Until December 2026 eight places did, and none of them asked what the name says. In practice
 `Source == Sierra` meant "this is a b number", standing in for three different properties. Each
@@ -274,14 +274,26 @@ parser's guess. The case question is different: it is about the form of the iden
 where the item came from, since born-digital material keyed on a b number would still be
 normalised.
 
-Two consequences still hold:
+Two things follow:
 
 - The registry must not *replace* `Source` with the public work's source system. If "which system
   the public record came from" is ever wanted, it is a new field next to `CatalogueId`, read from
   the public work's original registry row.
-- An HRID package will be Goobi METS with volume structure and a path-safe, case-stable identifier.
-  The parser has to give it `Generator == Goobi` and `NormalisesCase` has to recognise its form;
-  nothing else needs to know.
+- For a stored identity the generator comes from the workflow message, whatever form the
+  identifier has. A b number that arrived from Archivematica is read as Archivematica METS. No
+  such item exists today (in the production table on 10 December 2026 every b number was `goobi`
+  and everything else `archivematica`), but RFC 091 allows it, and this is the behaviour it needs.
+
+This does not make the DDS ready for an item keyed on a Folio instance HRID. Other places still
+decide on the *form* of the identifier, by asking whether it is a b number, and each has to learn
+the HRID form when the parser does:
+
+| Where | What it decides |
+| --- | --- |
+| `ParsingIdentityService.Parse` | Only a b number is split into volume and issue parts, and only a b number gets `Generator == Goobi`. `in00012345_0001` parses today as a born-digital package `in00012345/0001`. |
+| `ParsingIdentityService.NormalisesCase` | Only a b number is treated as case-normalised. |
+| `WellcomeBagAwareArchiveStorageMap.FromJObject` | Only for a b number are file paths stored with the identifier replaced by `#`, but `ArchiveStorageServiceWorkStore.GetAwsKey` always makes that replacement before looking a path up. A Goobi package named `in00012345` cannot find its own METS file. |
+| `PresentationController.RequiredRedirect` | Redirects are worked out differently for a b number. |
 
 ### For the redirect contract
 
@@ -386,10 +398,11 @@ they exist at all" on the page.
 
 - **Keys and throttles.** Staging is covered by iiif-builder-infrastructure #84 (stage host only).
   Production needs a key, on the internal plan, before anything but the dashboard uses the client.
-- **`Source` readers branch on the wrong thing.** Seven call sites test `Source == Sierra` to mean
-  Goobi structure, path-safety or case handling (see [What reads `Source`](#what-reads-source)).
-  Each needs to ask its real question before an HRID package arrives. Not a registry concern, but
-  found while settling what `Source` means.
+- **`Source` readers branched on the wrong thing.** Eight call sites tested `Source == Sierra` to
+  mean Goobi structure, path-safety or case handling. Each now asks its real question (see
+  [What reads `Source`](#what-reads-source), which also lists the places that still decide on
+  whether an identifier is a b number). Not a registry concern, but found while settling what
+  `Source` means.
 - **Pipeline lag on first ingest** (above). Needs a re-check path for unvalidated rows.
 - **The `mets` value is lowercased, but the storage service is case-sensitive.** Verified
   2026-10-07: `bags/born-digital/ARTCOO/B/15` is 200, `bags/born-digital/artcoo/b/15` and
@@ -510,9 +523,10 @@ staging, for the reason in step 1.
 
 ### Later, when there is data to test against
 
-- Add the HRID shape to `ParsingIdentityService`, to `NormalisesCase`, and to the candidate
-  generator's stem rule (RFC 085, "Sub-package identity"). Nothing else branches on what kind of
-  identifier it has: see [What reads `Source`](#what-reads-source).
+- Add the HRID shape to `ParsingIdentityService`, to `NormalisesCase`, to the storage map, to
+  the presentation redirects and to the candidate generator's stem rule (RFC 085, "Sub-package
+  identity"). [What reads `Source`](#what-reads-source) lists the places that ask whether an
+  identifier is a b number.
 - Audit the redirect contract against `CatalogueId` once it is authoritative (RFC 085 next step 3).
 - Provision a production key on the internal usage plan.
 
