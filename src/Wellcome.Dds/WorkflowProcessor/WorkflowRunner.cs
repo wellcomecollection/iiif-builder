@@ -19,6 +19,7 @@ using Wellcome.Dds.AssetDomain.Mets;
 using Wellcome.Dds.AssetDomain.Workflow;
 using Wellcome.Dds.Catalogue;
 using Wellcome.Dds.Common;
+using Wellcome.Dds.Identifiers;
 using Wellcome.Dds.IIIFBuilding;
 using Wellcome.Dds.Repositories.Presentation.SpecialState;
 using Wellcome.Dds.Repositories.Pdf;
@@ -46,6 +47,7 @@ namespace WorkflowProcessor
         private readonly IMemoryCache memoryCache;
         private readonly IIdentityService identityService;
         private readonly IPdfThumbnailService pdfThumbnailService;
+        private readonly IIdentityCrossCheck identityCrossCheck;
 
         public WorkflowRunner(
             IIngestJobRegistry ingestJobRegistry, 
@@ -61,7 +63,8 @@ namespace WorkflowProcessor
             ICacheInvalidationPathPublisher cacheInvalidationPathPublisher,
             IMemoryCache memoryCache,
             IIdentityService identityService,
-            IPdfThumbnailService pdfThumbnailService)
+            IPdfThumbnailService pdfThumbnailService,
+            IIdentityCrossCheck identityCrossCheck)
         {
             this.ingestJobRegistry = ingestJobRegistry;
             this.logger = logger;
@@ -77,6 +80,7 @@ namespace WorkflowProcessor
             this.memoryCache = memoryCache;
             this.identityService = identityService;
             this.pdfThumbnailService = pdfThumbnailService;
+            this.identityCrossCheck = identityCrossCheck;
         }
 
         public async Task ProcessJob(WorkflowJob job, CancellationToken cancellationToken = default)
@@ -166,6 +170,15 @@ namespace WorkflowProcessor
                     {
                         logMissingWork = true;
                     }
+                }
+
+                if (ddsOptions.IdentifiersApiMode == IdentifiersApiMode.Shadow
+                    && (jobOptions.RefreshFlatManifestations || jobOptions.RebuildIIIF))
+                {
+                    // The catalogue has been asked for the work. Ask the identifier registry too and log how
+                    // the answers compare. Nothing depends on the result: it never throws and gives up after a
+                    // few seconds. Done after the build, so a slow registry cannot hold the build up.
+                    await identityCrossCheck.Check(ddsIdentifier, work?.Id, cancellationToken);
                 }
 
                 if (jobOptions.RebuildIIIF && ddsIdentifier.Generator == Generator.Archivematica)

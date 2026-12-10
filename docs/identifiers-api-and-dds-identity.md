@@ -498,11 +498,60 @@ workflow message takes the write path in `PersistedIdentityService`:
    set `CatalogueId` from the redirect when the registry answered, keep the search fallback when it
    did not (pipeline lag), and set `SourceValidated`.
 
-Deploy `shadow` to staging. Staging subscribes to the real Goobi and born-digital topics, so it
-processes every new ingest, which is the only traffic that can show anything the probes have not.
-After a few weeks of logs with no unexplained disagreements, flip to `write` on staging, then
-production once a production key exists. The storage probe is out of scope for the comparison on
-staging, for the reason in step 1.
+**What has been built (December 2026).** The comparison, a setting that runs it in the workflow
+runner, and a sweep that runs it over an export of the identities table. Write mode is not built.
+
+The plan above was to deploy `shadow` to staging on the grounds that staging sees every real
+ingest. It does not. The staging queues subscribe to the *staging* Goobi and storage topics; the
+production topics feed the staging-prod queues, which are not polled
+(iiif-builder-infrastructure, `staging/sqs.tf`). Staging would only compare test ingests, and
+against a stage registry and a production catalogue. So the setting is not turned on anywhere.
+
+- `IIdentityCrossCheck` (`IdentityCrossCheck` in `Wellcome.Dds.Repositories/Identifiers`) is given
+  a package identity and the work id the search gave. It makes the two calls in step 1, compares,
+  and logs one line. It never throws, and gives up on either call after ten seconds.
+- `Dds:IdentifiersApiMode` is `Off` (the default) or `Shadow`. In `Shadow`, `WorkflowRunner` runs
+  the cross-check after it has refreshed or rebuilt a package. The result is only logged. It is
+  for production, once production has an Identifiers API key: that is the only place new ingests,
+  and so the first HRID packages, will be seen.
+- `IdentityCrossCheckSweep` (a manual test in `Wellcome.Dds.Repositories.Tests`) runs the same
+  comparison over a CSV export of the package rows of the identities table, taking the stored
+  `catalogue_id` as the search's answer.
+
+Each log line starts `Identity cross-check` followed by the outcome:
+
+| Outcome | Meaning |
+|---|---|
+| `Agree` | Both routes reached the same work |
+| `Disagree` | They reached different works |
+| `RegistryOnly` | The registry led to a work; the search found none or was ambiguous |
+| `SearchOnlyNoRegistryRow` | The registry has no `mets` row for the package (expected until the pipeline has seen a new bag) |
+| `SearchOnlyNoWorkAtCanonicalId` | The registry has a row, but the catalogue has no work at its canonical id (404 or 410) |
+| `Neither` | No work by either route |
+| `Error` | The registry or the catalogue could not be asked, or did not answer in time |
+
+`Agree` is logged as information, everything else as a warning.
+
+The result also says whether the stored `Source` is "borne out": whether the work the registry led
+to carries an identifier type from the matching kind of system (`sierra-system-number`,
+`folio-instance` or `folio-instance-hrid` for `sierra`; `calm-record-id` or `axiell-guid` for
+`calm`). This is a weak test, because a merged work carries the identifiers of everything merged
+into it. A package keyed on an HRID will be reported as not borne out until the parser knows the
+HRID form, because today it parses as `calm`.
+
+**The first sweep (10 December 2026)**, over the 1,454 package rows then in the production
+identities table, against the production registry and catalogue:
+
+| Outcome | Packages | What was found |
+|---|---|---|
+| `Agree` | 1,435 | |
+| `SearchOnlyNoWorkAtCanonicalId` | 10 | The METS work has been deleted from the catalogue (410). The search still finds the Sierra work, which has no IIIF location |
+| `Neither` | 7 | The METS work has been deleted and the search finds nothing |
+| `RegistryOnly` | 1 | `b32718172`: no `catalogue_id` is stored, but the search finds the work today. A stale row |
+| `Disagree` | 1 | `b33743551`: the search gives the Sierra work for that b number, which has no IIIF location; the catalogue has merged the METS work into a different work, which has |
+
+The stored `Source` was borne out for every package with a work. There were no errors and no
+packages the registry did not know.
 
 ### Later, when there is data to test against
 
