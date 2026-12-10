@@ -307,11 +307,7 @@ namespace Wellcome.Dds.Dashboard.Controllers
                     return RedirectToAction("Manifestation", new { id = ddsId.Value });
                 }
 
-                if (ddsId.Source == Source.Sierra)
-                {
-                    return RedirectToAction("Manifestation", new { id = ddsId.PackageIdentifier });
-                }
-
+                // the form that is safe in a URL path; for a b number that is the identifier itself
                 return RedirectToAction("Manifestation", new { id = ddsId.PackageIdentifierPathElementSafe });
             }
             catch (Exception)
@@ -346,7 +342,8 @@ namespace Wellcome.Dds.Dashboard.Controllers
             {
                 var displayId = fm.ManifestationIdentifier ?? fm.PackageIdentifier;
                 var ddsId = identityService.GetIdentity(displayId!);
-                var pathId = ddsId.Source == Source.Sierra ? displayId : ddsId.PackageIdentifierPathElementSafe;
+                // the form that is safe in a URL path; for a b number, or one of its volumes, that is the identifier itself
+                var pathId = ddsId.PathElementSafe;
                 model.IdAndLabels[fm.Id] = new IdAndLabel{ id = pathId, label = pathId };
             }
             if (type == "application/pdf")

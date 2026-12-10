@@ -145,8 +145,8 @@ What it shows:
   `Navigate` and shows the DDS identity, the preservation identifier(s) with recovered casing, the
   public work by both routes with an agree/disagree flag, the storage probes (naming which storage
   service was asked), and every registry candidate tried. Linked from the Manifestation and Identity pages.
-- Config section `IdentifiersApi` (`BaseUrl`, `ApiKey`). Only the dashboard registers the client;
-  the server and the two processors do not yet. The dev key is in the git-ignored
+- Config section `IdentifiersApi` (`BaseUrl`, `ApiKey`). The dashboard and the workflow processor
+  register the client; the server and the job processor do not. The dev key is in the git-ignored
   `appsettings.Development.json` and is valid on the production host. The staging key
   (`wellcome/identifiers_api/digirati/stage/api_key`) is valid only on
   `api-stage.wellcomecollection.org`; [iiif-builder-infrastructure #84](https://github.com/wellcomecollection/iiif-builder-infrastructure/pull/84)
@@ -194,7 +194,7 @@ This is where the Identifiers API belongs. Proposed additional step, after the s
    so `b18304175` stays `sierra` even though its public work is a CALM record. The registry's role is
    to *validate* that (the matching `sierra-system-number` / `calm-ref-no` / `folio-instance` row
    exists for the package identifier), not to supply a different value. See
-   [What reads `Source`](#what-reads-source) for why.
+   [What reads `Source`](#what-reads-source).
 
 Two things make this additive rather than a replacement:
 
@@ -250,34 +250,67 @@ fault and null-and-log is the right response.
 
 ### What reads `Source`
 
-`DdsIdentity.Source` is `sierra` or `calm`. Outside the identity service and display-only views
-(the identity page, bulk analyse, storage ingest), seven places read it, and none of them asks what
-the name says:
+`DdsIdentity.Source` is `sierra` or `calm`. It is stored, shown on the dashboard (the identity
+pages, bulk analyse and the statistics by source), and nothing that is built or served depends on
+it. One thing reads it to report on it: the identity cross-check (`IdentityCrossCheck`) says
+whether the work the registry led to carries an identifier from the kind of system `Source` names.
 
-| Where | Test | What it actually wants to know |
+Until December 2026 eight places did, and none of them asked what the name says. In practice
+`Source == Sierra` meant "this is a b number", standing in for three different properties. Each
+place now asks its own question:
+
+| Where | What it wants to know | How it asks |
 | --- | --- | --- |
-| `MetsRepository.GetAsync` | `Source == Sierra` | Is this Goobi METS with the b-number volume/issue structure, so walk `VolumePart` / `IssuePart`? |
-| `Dlcs.GetImagesForIdentifier` | `Source != Sierra` throws | Can the DLCS be queried by a b-number-shaped string reference? |
-| `DashController.ManifestationSearch` | `Source == Sierra` | Is the package identifier already path-safe, or is the underscore form needed? |
-| `DashController.AssetType` | `Source == Sierra` | The same path-safety question |
-| `PeekController.XmlView` | `Source == Sierra` | Can a manifestation id be derived by splitting the filename on `_`? |
-| `BulkWorkflowModel` | counts `Source == Sierra` | How many of these are b numbers? (the text says "are from Sierra") |
-| `PersistedIdentityService.ReadIdentity` | `Source == Calm` | Is this an identifier whose case cannot be normalised? |
+| `MetsRepository.GetAsync` | Is this Goobi METS, with anchor and volume files? | `Generator == Goobi` |
+| `PeekController.IIIF` (links to the full build) | Can this package have more than one manifestation? | `Generator == Goobi` |
+| `PeekController.XmlView` | Are the file names Goobi's, so a manifestation id can be cut from one? | `Generator == Goobi` |
+| `BulkWorkflowModel` | How many of these are digitised? | counts `Generator == Goobi` |
+| `DashController.ManifestationSearch` | Which form of the identifier is safe in a URL path? | no test: `PackageIdentifierPathElementSafe`, which for a b number is the identifier |
+| `DashController.AssetType` | The same | no test: `PathElementSafe` |
+| `PersistedIdentityService.ReadIdentity` | Does parsing give this identifier one casing, so that it is safe to cache? | `ParsingIdentityService.NormalisesCase` |
+| `Dlcs.GetImagesForIdentifier` | Nothing: it had no callers | removed |
 
-In practice `Source == Sierra` means "this is a b number", standing in for three different
-properties: Goobi METS structure, path-safety of the identifier, and case-normalisability. Nothing
-reads it as "the catalogue system the public record came from". Two consequences:
+`Generator` is the right question for the first four because it is the fact they depend on, and
+for a stored identity it is authoritative, set from the workflow message, where `Source` is the
+parser's guess. The case question is different: it is about the form of the identifier and not
+where the item came from, since born-digital material keyed on a b number would still be
+normalised.
 
-- The registry must not *replace* `Source` with the public work's source system. For `b18304175`
-  that would be `calm-record-id`, and `MetsRepository` would take the non-Sierra branch and break
-  volume handling for every archive item digitised under a b number. If "which system the public
-  record came from" is ever wanted, it is a new field next to `CatalogueId`, read from the public
-  work's original registry row.
-- These seven sites are the RFC 081 problem in miniature: they branch on `Source` when they mean
-  `Generator`, or `IsBNumber`, or "has a volume suffix convention". An HRID package will be Goobi
-  METS with volume structure and a path-safe, case-stable identifier, but it will not be `sierra`.
-  Each site needs to ask its real question before the first such package arrives. That is HRID
-  work, not registry work, but it was found here.
+Two things follow:
+
+- The registry must not *replace* `Source` with the public work's source system. The two differ:
+  `b18304175` is `sierra`, though its public work is an archive record. If "which system
+  the public record came from" is ever wanted, it is a new field next to `CatalogueId`, read from
+  the public work's original registry row.
+- For a stored identity the generator comes from the workflow message, whatever form the
+  identifier has, and `MetsRepository` goes by the generator. No stored identity has a generator
+  that disagrees with the form of its identifier (in the production table on 10 December 2026
+  every b number was `goobi` and everything else `archivematica`), but nothing prevents one, and
+  RFC 091 allows born-digital material keyed on a b number. For such an item `MetsRepository` now
+  takes the Archivematica branch. That is necessary and not sufficient: the storage map (below)
+  still goes by the form of the identifier, so the item's METS would not be found.
+
+This does not make the DDS ready for an item keyed on a Folio instance HRID, or for a b number
+from Archivematica. Other places still decide on the *form* of the identifier, by asking whether
+it is a b number, and each has to learn better when the parser does.
+
+Places that stop such an item being built or served:
+
+| Where | What it decides |
+| --- | --- |
+| `ParsingIdentityService.Parse` | Only a b number is split into volume and issue parts, and only a b number gets `Generator == Goobi`. `in00012345_0001` parses today as a born-digital package `in00012345/0001`. |
+| `ParsingIdentityService.NormalisesCase` | Only a b number is treated as case-normalised. |
+| `WellcomeBagAwareArchiveStorageMap.FromJObject` | A b number means a Goobi bag: file paths are stored with the identifier replaced by `#`, and the root METS is `{identifier}.xml`. Anything else means an Archivematica bag: paths as they are, root METS found as `METS.{guid}.xml`. `ArchiveStorageServiceWorkStore.GetAwsKey` always makes the `#` replacement before looking a path up. So a Goobi package named `in00012345` cannot find its METS file, and nor can an Archivematica package named for a b number. |
+| `PresentationController.RequiredRedirect` | Normalising a request to its canonical form is worked out differently for a b number. |
+| `WorkExtensions.GetDigitisedBNumbers`, used by `PresentationController.ManifestBNumber` | Reads a b number out of a work's IIIF location, to redirect an archive reference to its Manifest. A location ending `/presentation/in00012345` gives nothing; today the fallback is the work's `sierra-system-number`, which a Folio work will not have. |
+
+Places where such an item is only overlooked:
+
+| Where | What it decides |
+| --- | --- |
+| `WorkflowProcessorService.PopulateJobs` | Lines that are not b numbers are skipped when jobs are made from a list. |
+| `DdsContext.AutoComplete` | Something that looks like a b number searches package identifiers; anything else searches labels. |
+| Dashboard `_IdentifierSet.cshtml` | Links to the Manifestation and Identity pages are shown only for a b number. |
 
 ### For the redirect contract
 
@@ -313,7 +346,7 @@ Per field of `DdsIdentity`:
 | `PackageIdentifier` and its casing | The workflow message (generator) | Nothing. The registry lowercases; the generator's casing stays ours. |
 | `Generator` | Message `origin` on the write path; parsed shape otherwise | Nothing directly. Indirectly, the public work's source system tells you Goobi vs Archivematica is *not* inferable from the catalogue (an Axiell-catalogued item can be either). |
 | `StorageSpace` | Storage service probe (`ValidateStorageSpace`) | Nothing. The registry does not know spaces. Keep probing. |
-| `Source` | Nothing; always unvalidated | **Validated, not supplied.** It must keep meaning "the system that issued the package identifier" because every reader uses it as a proxy for "is a b number" (write path, step 3). The registry confirms the matching row exists. "The system the public record came from" would be a new field. |
+| `Source` | Nothing; always unvalidated | **Validated, not supplied.** It must keep meaning "the system that issued the package identifier": that is what the identity cross-check tests it against, and it is not the same as the system the public record came from. The registry confirms the matching row exists. "The system the public record came from" would be a new field. |
 | `CatalogueId` | Catalogue search by identifier, with heuristics for multiple matches | **Yes.** `mets` row → canonical id → catalogue redirect → public work. One lookup and one redirect, no search heuristics. The search stays as fallback for pipeline lag. |
 | Volume and issue identity | METS enumeration (`RegisterAuthoritativeChild`) | Nothing, by design (RFC 085, "Sub-package identity"). |
 
@@ -382,10 +415,12 @@ they exist at all" on the page.
 
 - **Keys and throttles.** Staging is covered by iiif-builder-infrastructure #84 (stage host only).
   Production needs a key, on the internal plan, before anything but the dashboard uses the client.
-- **`Source` readers branch on the wrong thing.** Seven call sites test `Source == Sierra` to mean
-  Goobi structure, path-safety or case handling (see [What reads `Source`](#what-reads-source)).
-  Each needs to ask its real question before an HRID package arrives. Not a registry concern, but
-  found while settling what `Source` means.
+- **`Source` readers branched on the wrong thing.** Eight call sites tested `Source` (six
+  `== Sierra`, one `!= Sierra`, one `== Calm`) to
+  mean Goobi structure, path-safety or case handling. Each now asks its real question (see
+  [What reads `Source`](#what-reads-source), which also lists the places that still decide on
+  whether an identifier is a b number). Not a registry concern, but found while settling what
+  `Source` means.
 - **Pipeline lag on first ingest** (above). Needs a re-check path for unvalidated rows.
 - **The `mets` value is lowercased, but the storage service is case-sensitive.** Verified
   2026-10-07: `bags/born-digital/ARTCOO/B/15` is 200, `bags/born-digital/artcoo/b/15` and
@@ -487,8 +522,10 @@ that is step 3.
 
 ### Step 3: the registry on the identity write path, in shadow mode first
 
-Behind a config flag (suggested `Dds:IdentifiersApiMode` = `off` | `shadow` | `write`), when a
-workflow message takes the write path in `PersistedIdentityService`:
+The plan was a config flag with three modes, off, shadow and write, acting when a workflow message
+takes the write path in `PersistedIdentityService`. What was built differs: the comparison runs in
+`WorkflowRunner`, for any job that refreshes manifestations or rebuilds IIIF, and only `Off` and
+`Shadow` exist (see below). The plan, for the write mode still to come:
 
 1. `GetSiblingsBySourceIdentifier("mets", packageIdentifier)`, then the catalogue redirect on the
    METS work's canonical id, giving the registry-derived public work.
@@ -530,7 +567,26 @@ Each log line starts `Identity cross-check` followed by the outcome:
 | `Neither` | No work by either route |
 | `Error` | The registry or the catalogue could not be asked, or did not answer in time |
 
-`Agree` is logged as information, everything else as a warning.
+`Agree` and `SearchOnlyNoRegistryRow` are logged as information, unless the stored source is not
+borne out; everything else is a warning. A comparison that was not made is `Skipped`, logged at
+debug: the Identifiers API has no key, or the service was stopping.
+
+The setting takes `Off` or `Shadow`, in any case. Only the workflow processor uses it, so only the
+workflow processor should be given it. The server, the dashboard and the two processors each check
+the value when they start, and do not start with anything else: an empty string and a misspelling
+cannot be bound, and a number that is neither 0 nor 1 binds but is refused. So an environment
+variable for it must be left unset and not defaulted to empty. (Without the check at start, a bad
+value would stop only the workflow processor; a web application would start, pass its health
+check, and fail every request.) `0` and `1` are accepted as `Off` and `Shadow`.
+
+`SearchOnlyNoRegistryRow` cannot tell a bag the catalogue pipeline has not reached yet from one it
+will never mint, which is what a fault with the first HRID packages would look like. The level of
+the line will not show that. Counting the outcome over time will: lag clears on the next run for
+the package, and a fault does not.
+
+Still to decide before it is turned on: whether bulk jobs should make the comparison. It adds two
+requests to each job, and up to 20 seconds when the registry and the catalogue are slow; a large
+bulk rebuild could meet the API key's throttle, which would show as `Error` lines.
 
 The result also says whether the stored `Source` is "borne out": whether the work the registry led
 to carries an identifier type from the matching kind of system (`sierra-system-number`,
@@ -555,8 +611,10 @@ packages the registry did not know.
 
 ### Later, when there is data to test against
 
-- Add the HRID shape to `ParsingIdentityService` and the candidate generator's stem rule (RFC 085,
-  "Sub-package identity"), and make the seven `Source` readers ask their real question.
+- Add the HRID shape to `ParsingIdentityService`, to `NormalisesCase`, to the storage map, to
+  the presentation redirects and to the candidate generator's stem rule (RFC 085, "Sub-package
+  identity"). [What reads `Source`](#what-reads-source) lists the places that ask whether an
+  identifier is a b number.
 - Audit the redirect contract against `CatalogueId` once it is authoritative (RFC 085 next step 3).
 - Provision a production key on the internal usage plan.
 

@@ -60,6 +60,11 @@ namespace WorkflowProcessor
             services.Configure<CacheInvalidationOptions>(Configuration.GetSection("CacheInvalidation"));
             services.Configure<DlcsOptions>(Configuration.GetSection("Dlcs"));
             services.Configure<DdsOptions>(Configuration.GetSection("Dds"));
+            // A value that cannot be bound, or is not one of the known ones, stops the application here
+            // and not at the first request that reads the options.
+            services.AddOptions<DdsOptions>()
+                .Validate(DdsOptions.HasKnownIdentifiersApiMode, DdsOptions.UnknownIdentifiersApiModeMessage)
+                .ValidateOnStart();
             services.Configure<RunnerOptions>(Configuration.GetSection("WorkflowProcessor"));
             services.Configure<StorageOptions>(Configuration.GetSection("Storage"));
             services.Configure<BinaryObjectCacheOptionsByType>(Configuration.GetSection("BinaryObjectCache"));

@@ -321,5 +321,53 @@ namespace Wellcome.Dds.Common.Tests
             identifier2.PackageIdentifier.Should().Be(ArchiveFormWithSlashes);
             identifier2.PackageIdentifierPathElementSafe.Should().Be(ArchiveFormNoSlashes);
         }
+
+        [Theory]
+        [InlineData("b19974760", true)]
+        [InlineData("B19974760", true)]
+        [InlineData("b19974760_233_0024", true)]
+        [InlineData("b2914615x", true)]
+        [InlineData("PPCRI/A/1", false)]
+        [InlineData("ppcri_a_1", false)]
+        [InlineData("MS9999", false)]
+        public void NormalisesCase_Is_True_Only_Where_Parsing_Gives_One_Casing(string value, bool expected)
+        {
+            var identity = ParsingIdentityService.Parse(value);
+
+            ParsingIdentityService.NormalisesCase(identity).Should().Be(expected);
+        }
+
+        [Theory]
+        [InlineData("b19974760", "B19974760")]
+        [InlineData("b19974760_233", "B19974760_233")]
+        public void An_Identifier_Whose_Case_Is_Normalised_Parses_The_Same_However_It_Is_Asked_For(string lower, string upper)
+        {
+            ParsingIdentityService.Parse(upper).Value.Should().Be(ParsingIdentityService.Parse(lower).Value);
+        }
+
+        [Theory]
+        [InlineData("b19974760")]
+        [InlineData("b19974760_233")]
+        [InlineData("b19974760_233_0024")]
+        [InlineData("b2914615x")]
+        public void The_Path_Safe_Forms_Of_A_B_Number_Are_The_Identifier_Itself(string value)
+        {
+            // so nothing needs to ask whether an identifier is a b number before putting it in a URL path
+            var identity = ParsingIdentityService.Parse(value);
+
+            identity.PathElementSafe.Should().Be(identity.Value);
+            identity.PackageIdentifierPathElementSafe.Should().Be(identity.PackageIdentifier);
+        }
+
+        [Theory]
+        [InlineData("PPCRI/A/1", "PPCRI_A_1")]
+        [InlineData("PPCRI_A_1", "PPCRI_A_1")]
+        public void The_Path_Safe_Form_Of_An_Archive_Reference_Has_No_Slashes(string value, string expected)
+        {
+            var identity = ParsingIdentityService.Parse(value);
+
+            identity.PathElementSafe.Should().Be(expected);
+            identity.PackageIdentifierPathElementSafe.Should().Be(expected);
+        }
     }
 }

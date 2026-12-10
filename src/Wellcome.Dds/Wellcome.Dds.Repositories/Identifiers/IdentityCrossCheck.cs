@@ -41,6 +41,10 @@ namespace Wellcome.Dds.Repositories.Identifiers
         private readonly ICatalogue catalogue;
         private readonly ILogger<IdentityCrossCheck> logger;
 
+        public const int MaxErrorLength = 300;
+        public const string CancelledMessage = "cancelled before it finished";
+        public const string NotEnabledMessage = "the Identifiers API is not enabled";
+
         /// <summary>For tests</summary>
         public TimeSpan Timeout { get; set; } = DefaultTimeout;
 
@@ -62,6 +66,12 @@ namespace Wellcome.Dds.Repositories.Identifiers
             {
                 await Compare(identity, result, cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // The service is stopping. That is not a failure of either route, so it is not counted as one.
+                result.Outcome = IdentityCrossCheckOutcome.Skipped;
+                result.SkipReason = CancelledMessage;
+            }
             catch (TimeoutException)
             {
                 result.Outcome = IdentityCrossCheckOutcome.Error;
@@ -71,9 +81,16 @@ namespace Wellcome.Dds.Repositories.Identifiers
             {
                 // A comparison must never get in the way of whatever asked for it.
                 result.Outcome = IdentityCrossCheckOutcome.Error;
-                result.Error = ex.Message;
+                result.Error = Shortened(ex.Message);
             }
-            Log(identity, result);
+            try
+            {
+                Log(identity, result);
+            }
+            catch (Exception)
+            {
+                // Not even a failure to log gets in the way.
+            }
             return result;
         }
 
@@ -82,12 +99,13 @@ namespace Wellcome.Dds.Repositories.Identifiers
             if (!identifiersApi.IsEnabled)
             {
                 result.Outcome = IdentityCrossCheckOutcome.Skipped;
+                result.SkipReason = NotEnabledMessage;
                 return;
             }
 
             // The registry mints the METS work under "mets" with the package identifier as its value,
             // lower-cased for archive references; the lookup is not case-sensitive.
-                        // Neither client takes a cancellation token, so a request that is given up on is left to finish.
+            // Neither client takes a cancellation token, so a request that is given up on is left to finish.
             var set = await identifiersApi.GetSiblingsBySourceIdentifier(SourceSystems.Mets, identity.PackageIdentifier)
                 .WaitAsync(Timeout, cancellationToken);
             result.RegistryCanonicalId = set?.CanonicalId;
@@ -143,6 +161,16 @@ namespace Wellcome.Dds.Repositories.Identifiers
             }
         }
 
+        /// <summary>
+        /// The Identifiers API client puts the whole body of a failed response in its exception, and a
+        /// gateway's error page is long. The client has logged it in full already.
+        /// </summary>
+        private static string Shortened(string message)
+        {
+            var oneLine = message.ReplaceLineEndings(" ");
+            return oneLine.Length <= MaxErrorLength ? oneLine : oneLine.Substring(0, MaxErrorLength) + "...";
+        }
+
         private static bool? SourceIsBorneOut(string? source, IdentityCrossCheckResult result)
         {
             switch (source)
@@ -160,13 +188,17 @@ namespace Wellcome.Dds.Repositories.Identifiers
         {
             if (result.Outcome == IdentityCrossCheckOutcome.Skipped)
             {
-                logger.LogDebug("Identity cross-check {Outcome} for {PackageIdentifier}: the Identifiers API is not enabled",
-                    result.Outcome, result.PackageIdentifier.LogSafe());
+                logger.LogDebug("Identity cross-check {Outcome} for {PackageIdentifier}: {Reason}",
+                    result.Outcome, result.PackageIdentifier.LogSafe(), result.SkipReason);
                 return;
             }
 
-            // Agreement with the source borne out is the expected case; anything else is worth a look.
-            var unremarkable = result.Outcome == IdentityCrossCheckOutcome.Agree && result.SourceBorneOut != false;
+            // Agreement with the source borne out is the expected case. So is a package the registry
+            // does not have yet: the DDS and the catalogue pipeline hear of a new bag at the same time,
+            // and the pipeline may not have minted its identifier. Anything else is worth a look.
+            var unremarkable = result.SourceBorneOut != false
+                               && result.Outcome is (IdentityCrossCheckOutcome.Agree
+                                   or IdentityCrossCheckOutcome.SearchOnlyNoRegistryRow);
             logger.Log(unremarkable ? LogLevel.Information : LogLevel.Warning,
                 "Identity cross-check {Outcome} for {PackageIdentifier}: search gave {SearchWorkId}, registry gave {RegistryWorkId} (via mets canonical id {RegistryCanonicalId}); stored source {Source} borne out: {SourceBorneOut}; work identifier types: {IdentifierTypes}; error: {Error}",
                 result.Outcome,
