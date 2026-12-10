@@ -1,0 +1,370 @@
+<!-- SYNTHETIC. Not a real archive item. Cut down from the METS of ARTCOO/B/15, with the reference changed to MSTEST9999,
+     for tests that an archive reference shaped like another kind of identifier is still treated as one. -->
+<mets:mets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mets="http://www.loc.gov/METS/" xsi:schemaLocation="http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/version1121/mets.xsd">
+  <mets:metsHdr CREATEDATE="2024-03-15T14:35:00" />
+  <mets:dmdSec ID="dmdSec_1" CREATED="2024-03-15T14:35:00" STATUS="original">
+    <mets:mdWrap MDTYPE="PREMIS:OBJECT">
+      <mets:xmlData>
+        <premis:object xmlns:premis="http://www.loc.gov/premis/v3" xsi:type="premis:intellectualEntity" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" version="3.0">
+          <premis:objectIdentifier>
+            <premis:objectIdentifierType>UUID</premis:objectIdentifierType>
+            <premis:objectIdentifierValue>00000000-0000-4000-8000-000000000003</premis:objectIdentifierValue>
+          </premis:objectIdentifier>
+          <premis:originalName>MSTEST9999-00000000-0000-4000-8000-000000000003</premis:originalName>
+        </premis:object>
+      </mets:xmlData>
+    </mets:mdWrap>
+  </mets:dmdSec>
+  <mets:dmdSec ID="dmdSec_2" CREATED="2024-03-15T14:35:00" STATUS="original">
+    <mets:mdWrap MDTYPE="DC">
+      <mets:xmlData>
+        <dcterms:dublincore xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dc="http://purl.org/dc/elements/1.1/" xsi:schemaLocation="http://purl.org/dc/terms/ https://dublincore.org/schemas/xmls/qdc/2008/02/11/dcterms.xsd">
+          <dc:identifier>MSTEST9999</dc:identifier>
+        </dcterms:dublincore>
+      </mets:xmlData>
+    </mets:mdWrap>
+  </mets:dmdSec>
+  <mets:amdSec ID="amdSec_1">
+    <mets:techMD ID="techMD_1">
+      <mets:mdWrap MDTYPE="PREMIS:OBJECT">
+        <mets:xmlData>
+          <premis:object xmlns:premis="http://www.loc.gov/premis/v3" xsi:type="premis:file" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" version="3.0">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>UUID</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>f4ec498d-073c-4b5e-9913-2fca65d0c18b</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel>0</premis:compositionLevel>
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>sha256</premis:messageDigestAlgorithm>
+                <premis:messageDigest>6550acad79f23bbc59d8a8cd52470c505da67757feea2d52cca2d16a0de6d9ca</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>74742784</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>Microsoft Powerpoint</premis:formatName>
+                  <premis:formatVersion>97-2002</premis:formatVersion>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>fmt/126</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+              <premis:creatingApplication>
+                <premis:dateCreatedByApplication>2024-03-15T14:29:28Z</premis:dateCreatedByApplication>
+              </premis:creatingApplication>
+              <premis:objectCharacteristicsExtension>
+                <fits xmlns="http://hul.harvard.edu/ois/xml/ns/fits/fits_output" xsi:schemaLocation="http://hul.harvard.edu/ois/xml/ns/fits/fits_output http://hul.harvard.edu/ois/xml/xsd/fits/fits_output.xsd" version="0.8.4" timestamp="3/15/24 2:34 PM">
+                  <identification>
+                    <identity format="Microsoft Powerpoint Presentation" mimetype="application/vnd.ms-powerpoint" toolname="FITS" toolversion="0.8.4">
+                      <tool toolname="Exiftool" toolversion="9.13" />
+                      <tool toolname="Tika" toolversion="1.3" />
+                    </identity>
+                  </identification>
+                  <fileinfo>
+                    <lastmodified toolname="Exiftool" toolversion="9.13" status="CONFLICT">2024:03:15 14:29:28+00:00</lastmodified>
+                    <lastmodified toolname="Tika" toolversion="1.3" status="CONFLICT">2006-04-25T15:11:48Z</lastmodified>
+                    <created toolname="Exiftool" toolversion="9.13" status="SINGLE_RESULT">2006:04:23 09:13:13</created>
+                    <filepath toolname="OIS File Information" toolversion="0.2" status="SINGLE_RESULT">/var/archivematica/sharedDirectory/watchedDirectories/workFlowDecisions/extractPackagesChoice/MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/objects/A_synthetic_test_document.ppt</filepath>
+                    <filename toolname="OIS File Information" toolversion="0.2" status="SINGLE_RESULT">A_synthetic_test_document.ppt</filename>
+                    <size toolname="OIS File Information" toolversion="0.2" status="SINGLE_RESULT">74742784</size>
+                    <fslastmodified toolname="OIS File Information" toolversion="0.2" status="SINGLE_RESULT">1710512968000</fslastmodified>
+                  </fileinfo>
+                  <filestatus />
+                  <metadata>
+                    <document>
+                      <pageCount toolname="Tika" toolversion="1.3" status="SINGLE_RESULT">242</pageCount>
+                      <title toolname="Exiftool" toolversion="9.13">Slide 1</title>
+                      <author toolname="Exiftool" toolversion="9.13">author</author>
+                      <isRightsManaged toolname="Exiftool" toolversion="9.13" status="SINGLE_RESULT">no</isRightsManaged>
+                      <isProtected toolname="Exiftool" toolversion="9.13" status="SINGLE_RESULT">no</isProtected>
+                    </document>
+                  </metadata>
+                  <toolOutput>
+                    <tool name="file utility" version="5.14">
+                      <fileUtilityOutput xmlns="">
+                        <rawOutput>Microsoft Office Document
+application/octet-stream; charset=binary</rawOutput>
+                        <mimetype>application/octet-stream</mimetype>
+                        <format>Microsoft Office Document</format>
+                      </fileUtilityOutput>
+                    </tool>
+                    <tool name="Exiftool" version="9.13">
+                      <exiftool xmlns="">
+                        <rawOutput>ExifToolVersion	9.13
+FileName	A_synthetic_test_document.ppt
+Directory	/var/archivematica/sharedDirectory/watchedDirectories/workFlowDecisions/extractPackagesChoice/MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/objects
+FileSize	71 MB
+FileModifyDate	2024:03:15 14:29:28+00:00
+FileAccessDate	2024:03:15 14:33:45+00:00
+FileInodeChangeDate	2024:03:15 14:33:44+00:00
+FilePermissions	rw-r--r--
+FileType	PPT
+MIMEType	application/vnd.ms-powerpoint
+CurrentUser	someone
+Title	Slide 1
+Author	author
+LastModifiedBy	someone
+RevisionNumber	23
+Software	Microsoft Office PowerPoint
+TotalEditTime	16.9 hours
+CreateDate	2006:04:23 09:13:13
+ModifyDate	2006:04:25 15:11:48
+Words	230
+ThumbnailClip	(Binary data 21416 bytes, use -b option to extract)
+CodePage	Windows Latin 1 (Western European)
+PresentationTarget	On-screen Show
+Company	 a company
+Bytes	74121047
+Paragraphs	68
+Slides	242
+Notes	68
+HiddenSlides	0
+MMClips	0
+AppVersion	10.4219
+ScaleCrop	No
+LinksUpToDate	No
+SharedDoc	No
+HyperlinksChanged	No
+TitleOfParts	Arial, Wingdings, Times New Roman, Century Gothic, Default Design, Custom Design, Microsoft PowerPoint Presentation, Adobe Photoshop Image, Slide 1, Slide 2, With many thanks from AfH, Slide 4, Slide 5, Slide 6, Slide 7, Slide 8, Slide 9, Slide 10, Slide 11, Slide 12, Slide 13, Slide 14, Slide 15, Slide 16, Slide 17, Slide 18, Slide 19, Slide 20, Slide 21, Slide 22, Slide 23, Slide 24, Slide 25, Slide 26, Slide 27, Slide 28, Slide 29, Slide 30, Slide 31, Slide 32, Slide 33, Slide 34, Slide 35, Slide 36, Slide 37, Slide 38, Slide 39, Slide 40, Slide 41, Slide 42, Slide 43, Slide 44, Slide 45, Slide 46, Slide 47, Slide 48, Slide 49, Slide 50, Slide 51, Slide 52, Slide 53, Slide 54, Slide 55, Slide 56, Slide 57, Slide 58, Slide 59, Slide 60, Slide 61, Slide 62, Slide 63, Slide 64, Slide 65, Slide 66, Slide 67, Slide 68, Slide 69, Slide 70, Slide 71, Slide 72, Slide 73, Earthquake Engineering, Earthquake Engineering, Earthquake Engineering, Earthquake Engineering, Kawasaki Hospital , Kawasaki Hospital, Kawasaki Hospital, Kawasaki Hospital, Slide 82, University Hospital Tokyo: Typical Ward , University Hospital Tokyo Staff Base, University Hospital Tokyo Staff Base, University Hospital Tokyo Staff Base, Rinkai Hospital Staff Base, University Hospital Tokyo Electronic Meal Ordering, University Hospital Tokyo Electronic Meal Ordering, University Hospital Tokyo Outpatients Department, Slide 91, Slide 92, Slide 93, University Hospital Nagoya Theatres, University Hospital Nagoya Theatres, University Hospital Nagoya Theatres, University Hospital Nagoya Theatre with integral Imaging, Slide 98, Slide 99, University Hospital Tokyo Imaging, “Big Sight” Exhibition Centre: Hospex 2005, Hospex 2005: “Pet” Robot, Shinju-en Nursing Home, Slide 104, Slide 105, Slide 106, Slide 107, Slide 108, Slide 109, Slide 110, Slide 111, Slide 112, Slide 113, Slide 114, Slide 115, Slide 116, Slide 117, Slide 118, Slide 119, Slide 120, Slide 121, Slide 122, Slide 123, Slide 124, Slide 125, Slide 126, Slide 127, Slide 128, Slide 129, Slide 130, Slide 131, Slide 132, Slide 133, Slide 134, Slide 135, Slide 136, Slide 137, Slide 138, Slide 139, Slide 140, Slide 141, Slide 142, Slide 143, Slide 144, Slide 145, Slide 146, Slide 147, Slide 148, Slide 149, Slide 150, Slide 151, Slide 152, Slide 153, Slide 154, Slide 155, Slide 156, Slide 157, Slide 158, Slide 159, Slide 160, Slide 161, Slide 162, Slide 163, Slide 164, Slide 165, Slide 166, Slide 167, Slide 168, Slide 169, Slide 170, Slide 171, Slide 172, Slide 173, Slide 174, Slide 175, Slide 176, Slide 177, Slide 178, Slide 179, Slide 180, Slide 181, Slide 182, Slide 183, Slide 184, Slide 185, Slide 186, Slide 187, Slide 188, Slide 189, Slide 190, Slide 191, Slide 192, Slide 193, Slide 194, Slide 195, Slide 196, Slide 197, Slide 198, Slide 199, Slide 200, Slide 201, Slide 202, Slide 203, Slide 204, Slide 205, Slide 206, Slide 207, Slide 208, Slide 209, Slide 210, Slide 211, Slide 212, Slide 213, Slide 214, Slide 215, Slide 216, Slide 217, Slide 218, Slide 219, Slide 220, Slide 221, Slide 222, Slide 223, Slide 224, Slide 225, Slide 226, Slide 227, Slide 228, Slide 229, Slide 230, Slide 231, Slide 232, Slide 233, Slide 234, Slide 235, Slide 236, Slide 237, Slide 238, Slide 239, Slide 240, Slide 241, Slide 242
+HeadingPairs	Fonts Used, 4, Design Template, 2, Embedded OLE Servers, 2, Slide Titles, 242</rawOutput>
+                        <ExifToolVersion>9.13</ExifToolVersion>
+                        <FileName>A_synthetic_test_document.ppt</FileName>
+                        <Directory>/var/archivematica/sharedDirectory/watchedDirectories/workFlowDecisions/extractPackagesChoice/MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/objects</Directory>
+                        <FileSize>71 MB</FileSize>
+                        <FileModifyDate>2024:03:15 14:29:28+00:00</FileModifyDate>
+                        <FileAccessDate>2024:03:15 14:33:45+00:00</FileAccessDate>
+                        <FileInodeChangeDate>2024:03:15 14:33:44+00:00</FileInodeChangeDate>
+                        <FilePermissions>rw-r--r--</FilePermissions>
+                        <FileType>PPT</FileType>
+                        <MIMEType>application/vnd.ms-powerpoint</MIMEType>
+                        <CurrentUser>someone</CurrentUser>
+                        <Title>Slide 1</Title>
+                        <Author>author</Author>
+                        <LastModifiedBy>someone</LastModifiedBy>
+                        <RevisionNumber>23</RevisionNumber>
+                        <Software>Microsoft Office PowerPoint</Software>
+                        <TotalEditTime>16.9 hours</TotalEditTime>
+                        <CreateDate>2006:04:23 09:13:13</CreateDate>
+                        <ModifyDate>2006:04:25 15:11:48</ModifyDate>
+                        <Words>230</Words>
+                        <ThumbnailClip>(Binary data 21416 bytes, use -b option to extract)</ThumbnailClip>
+                        <CodePage>Windows Latin 1 (Western European)</CodePage>
+                        <PresentationTarget>On-screen Show</PresentationTarget>
+                        <Company>a company</Company>
+                        <Bytes>74121047</Bytes>
+                        <Paragraphs>68</Paragraphs>
+                        <Slides>242</Slides>
+                        <Notes>68</Notes>
+                        <HiddenSlides>0</HiddenSlides>
+                        <MMClips>0</MMClips>
+                        <AppVersion>10.4219</AppVersion>
+                        <ScaleCrop>No</ScaleCrop>
+                        <LinksUpToDate>No</LinksUpToDate>
+                        <SharedDoc>No</SharedDoc>
+                        <HyperlinksChanged>No</HyperlinksChanged>
+                        <TitleOfParts>Arial, Wingdings, Times New Roman, Century Gothic, Default Design, Custom Design, Microsoft PowerPoint Presentation, Adobe Photoshop Image, Slide 1, Slide 2, With many thanks from AfH, Slide 4, Slide 5, Slide 6, Slide 7, Slide 8, Slide 9, Slide 10, Slide 11, Slide 12, Slide 13, Slide 14, Slide 15, Slide 16, Slide 17, Slide 18, Slide 19, Slide 20, Slide 21, Slide 22, Slide 23, Slide 24, Slide 25, Slide 26, Slide 27, Slide 28, Slide 29, Slide 30, Slide 31, Slide 32, Slide 33, Slide 34, Slide 35, Slide 36, Slide 37, Slide 38, Slide 39, Slide 40, Slide 41, Slide 42, Slide 43, Slide 44, Slide 45, Slide 46, Slide 47, Slide 48, Slide 49, Slide 50, Slide 51, Slide 52, Slide 53, Slide 54, Slide 55, Slide 56, Slide 57, Slide 58, Slide 59, Slide 60, Slide 61, Slide 62, Slide 63, Slide 64, Slide 65, Slide 66, Slide 67, Slide 68, Slide 69, Slide 70, Slide 71, Slide 72, Slide 73, Earthquake Engineering, Earthquake Engineering, Earthquake Engineering, Earthquake Engineering, Kawasaki Hospital , Kawasaki Hospital, Kawasaki Hospital, Kawasaki Hospital, Slide 82, University Hospital Tokyo: Typical Ward , University Hospital Tokyo Staff Base, University Hospital Tokyo Staff Base, University Hospital Tokyo Staff Base, Rinkai Hospital Staff Base, University Hospital Tokyo Electronic Meal Ordering, University Hospital Tokyo Electronic Meal Ordering, University Hospital Tokyo Outpatients Department, Slide 91, Slide 92, Slide 93, University Hospital Nagoya Theatres, University Hospital Nagoya Theatres, University Hospital Nagoya Theatres, University Hospital Nagoya Theatre with integral Imaging, Slide 98, Slide 99, University Hospital Tokyo Imaging, “Big Sight” Exhibition Centre: Hospex 2005, Hospex 2005: “Pet” Robot, Shinju-en Nursing Home, Slide 104, Slide 105, Slide 106, Slide 107, Slide 108, Slide 109, Slide 110, Slide 111, Slide 112, Slide 113, Slide 114, Slide 115, Slide 116, Slide 117, Slide 118, Slide 119, Slide 120, Slide 121, Slide 122, Slide 123, Slide 124, Slide 125, Slide 126, Slide 127, Slide 128, Slide 129, Slide 130, Slide 131, Slide 132, Slide 133, Slide 134, Slide 135, Slide 136, Slide 137, Slide 138, Slide 139, Slide 140, Slide 141, Slide 142, Slide 143, Slide 144, Slide 145, Slide 146, Slide 147, Slide 148, Slide 149, Slide 150, Slide 151, Slide 152, Slide 153, Slide 154, Slide 155, Slide 156, Slide 157, Slide 158, Slide 159, Slide 160, Slide 161, Slide 162, Slide 163, Slide 164, Slide 165, Slide 166, Slide 167, Slide 168, Slide 169, Slide 170, Slide 171, Slide 172, Slide 173, Slide 174, Slide 175, Slide 176, Slide 177, Slide 178, Slide 179, Slide 180, Slide 181, Slide 182, Slide 183, Slide 184, Slide 185, Slide 186, Slide 187, Slide 188, Slide 189, Slide 190, Slide 191, Slide 192, Slide 193, Slide 194, Slide 195, Slide 196, Slide 197, Slide 198, Slide 199, Slide 200, Slide 201, Slide 202, Slide 203, Slide 204, Slide 205, Slide 206, Slide 207, Slide 208, Slide 209, Slide 210, Slide 211, Slide 212, Slide 213, Slide 214, Slide 215, Slide 216, Slide 217, Slide 218, Slide 219, Slide 220, Slide 221, Slide 222, Slide 223, Slide 224, Slide 225, Slide 226, Slide 227, Slide 228, Slide 229, Slide 230, Slide 231, Slide 232, Slide 233, Slide 234, Slide 235, Slide 236, Slide 237, Slide 238, Slide 239, Slide 240, Slide 241, Slide 242</TitleOfParts>
+                        <HeadingPairs>Fonts Used, 4, Design Template, 2, Embedded OLE Servers, 2, Slide Titles, 242</HeadingPairs>
+                      </exiftool>
+                    </tool>
+                    <tool name="OIS File Information" version="0.2">
+                      <fits xsi:schemaLocation="http://hul.harvard.edu/ois/xml/ns/fits/fits_output http://hul.harvard.edu/ois/xml/xsd/fits/fits_output.xsd">
+                        <fileinfo>
+                          <filepath>/var/archivematica/sharedDirectory/watchedDirectories/workFlowDecisions/extractPackagesChoice/MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/objects/A_synthetic_test_document.ppt</filepath>
+                          <filename>A_synthetic_test_document.ppt</filename>
+                          <size>74742784</size>
+                          <fslastmodified>1710512968000</fslastmodified>
+                        </fileinfo>
+                      </fits>
+                    </tool>
+                    <tool name="ffident" version="0.2">
+                      <ffidentOutput xmlns="">
+                        <shortName />
+                        <longName>Unknown Binary</longName>
+                        <group />
+                        <mimetypes>
+                          <mimetype>application/octet-stream</mimetype>
+                        </mimetypes>
+                        <fileExtensions />
+                      </ffidentOutput>
+                    </tool>
+                    <tool name="Tika" version="1.3">
+                      <metadata xmlns="">
+                        <field name="meta:slide-count">
+                          <value>242</value>
+                        </field>
+                        <field name="cp:revision">
+                          <value>23</value>
+                        </field>
+                        <field name="meta:last-author">
+                          <value>someone</value>
+                        </field>
+                        <field name="Slide-Count">
+                          <value>242</value>
+                        </field>
+                        <field name="Last-Author">
+                          <value>someone</value>
+                        </field>
+                        <field name="meta:save-date">
+                          <value>2006-04-25T15:11:48Z</value>
+                        </field>
+                        <field name="Application-Name">
+                          <value>Microsoft Office PowerPoint</value>
+                        </field>
+                        <field name="dcterms:created">
+                          <value>2006-04-23T09:13:13Z</value>
+                        </field>
+                        <field name="Author">
+                          <value>author</value>
+                        </field>
+                        <field name="date">
+                          <value>2006-04-25T15:11:48Z</value>
+                        </field>
+                        <field name="creator">
+                          <value>author</value>
+                        </field>
+                        <field name="Word-Count">
+                          <value>230</value>
+                        </field>
+                        <field name="Edit-Time">
+                          <value>607974760000</value>
+                        </field>
+                        <field name="Creation-Date">
+                          <value>2006-04-23T09:13:13Z</value>
+                        </field>
+                        <field name="title">
+                          <value>Slide 1</value>
+                        </field>
+                        <field name="meta:author">
+                          <value>author</value>
+                        </field>
+                        <field name="extended-properties:Application">
+                          <value>Microsoft Office PowerPoint</value>
+                        </field>
+                        <field name="Company">
+                          <value>a company</value>
+                        </field>
+                        <field name="dc:title">
+                          <value>Slide 1</value>
+                        </field>
+                        <field name="Last-Save-Date">
+                          <value>2006-04-25T15:11:48Z</value>
+                        </field>
+                        <field name="Revision-Number">
+                          <value>23</value>
+                        </field>
+                        <field name="meta:creation-date">
+                          <value>2006-04-23T09:13:13Z</value>
+                        </field>
+                        <field name="dcterms:modified">
+                          <value>2006-04-25T15:11:48Z</value>
+                        </field>
+                        <field name="dc:creator">
+                          <value>author</value>
+                        </field>
+                        <field name="extended-properties:Company">
+                          <value>a company</value>
+                        </field>
+                        <field name="Last-Modified">
+                          <value>2006-04-25T15:11:48Z</value>
+                        </field>
+                        <field name="meta:word-count">
+                          <value>230</value>
+                        </field>
+                        <field name="modified">
+                          <value>2006-04-25T15:11:48Z</value>
+                        </field>
+                        <field name="xmpTPg:NPages">
+                          <value>242</value>
+                        </field>
+                        <field name="Content-Type">
+                          <value>application/vnd.ms-powerpoint</value>
+                        </field>
+                      </metadata>
+                    </tool>
+                  </toolOutput>
+                </fits>
+              </premis:objectCharacteristicsExtension>
+            </premis:objectCharacteristics>
+            <premis:originalName>%transferDirectory%objects/A_synthetic_test_document.ppt</premis:originalName>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:rightsMD ID="rightsMD_1">
+      <mets:mdWrap MDTYPE="PREMIS:RIGHTS">
+        <mets:xmlData>
+          <premis:rightsStatement xmlns:premis="http://www.loc.gov/premis/v3" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd">
+            <premis:rightsStatementIdentifier>
+              <premis:rightsStatementIdentifierType>UUID</premis:rightsStatementIdentifierType>
+              <premis:rightsStatementIdentifierValue>af616750-9103-48b1-a9dd-ac8a9cfbe691</premis:rightsStatementIdentifierValue>
+            </premis:rightsStatementIdentifier>
+            <premis:rightsBasis>Copyright</premis:rightsBasis>
+            <premis:copyrightInformation>
+              <premis:copyrightStatus>copyrighted</premis:copyrightStatus>
+              <premis:copyrightJurisdiction>UK</premis:copyrightJurisdiction>
+              <premis:copyrightStatusDeterminationDate />
+              <premis:copyrightNote>In copyright</premis:copyrightNote>
+            </premis:copyrightInformation>
+            <premis:rightsGranted>
+              <premis:act>use</premis:act>
+              <premis:rightsGrantedNote>Open</premis:rightsGrantedNote>
+            </premis:rightsGranted>
+            <premis:linkingObjectIdentifier>
+              <premis:linkingObjectIdentifierType>UUID</premis:linkingObjectIdentifierType>
+              <premis:linkingObjectIdentifierValue>f4ec498d-073c-4b5e-9913-2fca65d0c18b</premis:linkingObjectIdentifierValue>
+            </premis:linkingObjectIdentifier>
+          </premis:rightsStatement>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:rightsMD>
+  </mets:amdSec>
+  <mets:fileSec>
+    <mets:fileGrp USE="original">
+      <mets:file ID="file-f4ec498d-073c-4b5e-9913-2fca65d0c18b" GROUPID="Group-f4ec498d-073c-4b5e-9913-2fca65d0c18b" ADMID="amdSec_1">
+        <mets:FLocat xlink:href="objects/A_synthetic_test_document.ppt" LOCTYPE="OTHER" OTHERLOCTYPE="SYSTEM" />
+      </mets:file>
+    </mets:fileGrp>
+    <mets:fileGrp USE="submissionDocumentation">
+      <mets:file ID="file-4a66ec3b-9f1a-42f4-b648-06453d5d3802" GROUPID="Group-4a66ec3b-9f1a-42f4-b648-06453d5d3802">
+        <mets:FLocat xlink:href="objects/submissionDocumentation/transfer-MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/METS.xml" LOCTYPE="OTHER" OTHERLOCTYPE="SYSTEM" />
+      </mets:file>
+    </mets:fileGrp>
+    <mets:fileGrp USE="metadata">
+      <mets:file ID="file-5624d88b-cb05-4445-9f83-ea4ae70253df" GROUPID="Group-5624d88b-cb05-4445-9f83-ea4ae70253df">
+        <mets:FLocat xlink:href="objects/metadata/transfers/MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/rights.csv" LOCTYPE="OTHER" OTHERLOCTYPE="SYSTEM" />
+      </mets:file>
+      <mets:file ID="file-3bef7ec3-898b-4afe-aa0c-02fd40d1553d" GROUPID="Group-3bef7ec3-898b-4afe-aa0c-02fd40d1553d">
+        <mets:FLocat xlink:href="objects/metadata/transfers/MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950/metadata.csv" LOCTYPE="OTHER" OTHERLOCTYPE="SYSTEM" />
+      </mets:file>
+    </mets:fileGrp>
+  </mets:fileSec>
+  <mets:structMap TYPE="physical" ID="structMap_1" LABEL="Archivematica default">
+    <mets:div TYPE="Directory" LABEL="MSTEST9999-00000000-0000-4000-8000-000000000003" DMDID="dmdSec_1">
+      <mets:div TYPE="Directory" LABEL="objects" DMDID="dmdSec_2">
+        <mets:div TYPE="Item" LABEL="A_synthetic_test_document.ppt">
+          <mets:fptr FILEID="file-f4ec498d-073c-4b5e-9913-2fca65d0c18b" />
+        </mets:div>
+        <mets:div TYPE="Directory" LABEL="metadata">
+          <mets:div TYPE="Directory" LABEL="transfers">
+            <mets:div TYPE="Directory" LABEL="MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950">
+              <mets:div TYPE="Item" LABEL="metadata.csv">
+                <mets:fptr FILEID="file-3bef7ec3-898b-4afe-aa0c-02fd40d1553d" />
+              </mets:div>
+              <mets:div TYPE="Item" LABEL="rights.csv">
+                <mets:fptr FILEID="file-5624d88b-cb05-4445-9f83-ea4ae70253df" />
+              </mets:div>
+            </mets:div>
+          </mets:div>
+        </mets:div>
+        <mets:div TYPE="Directory" LABEL="submissionDocumentation">
+          <mets:div TYPE="Directory" LABEL="transfer-MSTEST9999-4947c763-5f7b-468b-9647-b22e8ac8a950">
+            <mets:div TYPE="Item" LABEL="METS.xml">
+              <mets:fptr FILEID="file-4a66ec3b-9f1a-42f4-b648-06453d5d3802" />
+            </mets:div>
+          </mets:div>
+        </mets:div>
+      </mets:div>
+    </mets:div>
+  </mets:structMap>
+</mets:mets>

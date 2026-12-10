@@ -52,10 +52,10 @@ namespace Wellcome.Dds.AssetDomainRepositories.Storage.FileSystem
             return await LoadXmlForPath(relativePath);
         }
 
-        public Task<XmlSource> LoadRootDocumentXml()
+        public async Task<XmlSource> LoadRootDocumentXml()
         {
             // Only for born digital
-            throw new System.NotImplementedException();
+            return await LoadXmlForPath(GetRootDocument());
         }
 
         public IArchiveStorageStoredFileInfo GetFileInfoForPath(string relativePath)
@@ -80,9 +80,21 @@ namespace Wellcome.Dds.AssetDomainRepositories.Storage.FileSystem
             return new PremisMetadata(metsRoot, admId);
         }
 
+        /// <summary>
+        /// Only for born digital. The Archivematica METS keeps the name it has in the bag (METS.{guid}.xml)
+        /// and lives in a directory named for the package, with slashes as underscores:
+        /// PPHTH/B/2/89/8/11 is at PPHTH_B_2_89_8_11/METS.{guid}.xml
+        /// </summary>
         public string GetRootDocument()
         {
-            throw new System.NotImplementedException();
+            var packageDirectory = PackageIdentifier.Replace('/', '_');
+            var metsFiles = Directory.GetFiles(FileUri(packageDirectory), "METS.*.xml");
+            if (metsFiles.Length != 1)
+            {
+                throw new FileNotFoundException(
+                    $"Expected one METS.*.xml in {packageDirectory}, found {metsFiles.Length}");
+            }
+            return $"{packageDirectory}/{Path.GetFileName(metsFiles[0])}";
         }
     }
 }

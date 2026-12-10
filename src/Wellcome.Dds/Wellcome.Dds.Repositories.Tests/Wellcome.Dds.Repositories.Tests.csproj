@@ -31,4 +31,14 @@
       <ProjectReference Include="..\Wellcome.Dds.Repositories\Wellcome.Dds.Repositories.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <!-- The METS fixtures belong to Wellcome.Dds.AssetDomainRepositories.Tests; linked here, not copied, for the IIIF identifier tests -->
+      <Content Include="..\Wellcome.Dds.AssetDomainRepositories.Tests\FileSystemMetsFixtures\**\*.xml" Link="FileSystemMetsFixtures\%(RecursiveDir)%(Filename)%(Extension)">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+      <Content Include="Presentation\ExpectedUris\*.txt" Link="ExpectedUris\%(Filename)%(Extension)">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
 </Project>

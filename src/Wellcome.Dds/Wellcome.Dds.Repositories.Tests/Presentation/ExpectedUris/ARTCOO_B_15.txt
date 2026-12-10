@@ -1,0 +1,6 @@
+# v3/ARTCOO/B/15
+https://iiif.wellcomecollection.org/presentation/ARTCOO/B/15
+https://iiif.wellcomecollection.org/presentation/ARTCOO/B/15/canvases/ARTCOO_B_15---AfH-25-04-06_Presentation_at_the__Embassy_of_Japan.ppt
+https://iiif.wellcomecollection.org/file/ARTCOO_B_15---AfH-25-04-06_Presentation_at_the__Embassy_of_Japan.ppt
+https://iiif.wellcomecollection.org/presentation/ARTCOO/B/15/canvases/ARTCOO_B_15---AfH-25-04-06_Presentation_at_the__Embassy_of_Japan.ppt/painting
+https://iiif.wellcomecollection.org/presentation/ARTCOO/B/15/canvases/ARTCOO_B_15---AfH-25-04-06_Presentation_at_the__Embassy_of_Japan.ppt/painting/anno
