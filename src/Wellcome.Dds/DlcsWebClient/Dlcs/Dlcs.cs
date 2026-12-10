@@ -357,22 +357,6 @@ namespace DlcsWebClient.Dlcs
             return sb.ToString();
         }
 
-        public Task<IEnumerable<Image>> GetImagesForIdentifier(DdsIdentity ddsId, DlcsCallContext dlcsCallContext)
-        {
-            if (ddsId.Source != Source.Sierra) throw new NotSupportedException("Unknown identifier: " + ddsId.Value);
-            if (ddsId.IssuePart.HasText())
-            {
-                return GetImagesForIssue(ddsId.Value, dlcsCallContext);
-            }
-            if (ddsId.VolumePart.HasText())
-            {
-                return GetImagesForVolume(ddsId.Value, dlcsCallContext);
-            }
-
-            return GetImagesForBNumber(ddsId.Value, dlcsCallContext);
-
-        }
-
         /// <summary>
         /// Implementation NOTE
         /// These must return IEnumerables that don't get enumerated until asked for.
@@ -388,10 +372,6 @@ namespace DlcsWebClient.Dlcs
         // string 1, number 1
         public Task<IEnumerable<Image>> GetImagesBySequenceIndex(string identifier, int sequenceIndex, DlcsCallContext dlcsCallContext) 
             => GetImagesFromQuery(new ImageQuery { String1 = identifier, Number1 = sequenceIndex }, dlcsCallContext);
-
-        // string 2
-        public Task<IEnumerable<Image>> GetImagesForVolume(string volumeIdentifier, DlcsCallContext dlcsCallContext) 
-            => GetImagesFromQuery(new ImageQuery { String2 = volumeIdentifier }, dlcsCallContext);
 
         // string 3
         public Task<IEnumerable<Image>> GetImagesForIssue(string issueIdentifier, DlcsCallContext dlcsCallContext) 

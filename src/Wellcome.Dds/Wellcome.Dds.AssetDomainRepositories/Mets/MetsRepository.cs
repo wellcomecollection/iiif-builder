@@ -58,9 +58,9 @@ namespace Wellcome.Dds.AssetDomainRepositories.Mets
             // b12345678/0 - old form, must be an IManifestation
             IWorkStore workStore = await workStorageFactory.GetWorkStore(identifier);
             ILogicalStructDiv structMap;
-            if (identifier.Source == Source.Sierra)
+            if (identifier.Generator == Generator.Goobi)
             {
-                // It's a b number, and may be a volume or issue
+                // Goobi METS: it may be a volume or issue, each in a file linked from the anchor file
                 if (identifier.VolumePart.HasText())
                 {
                     structMap = await GetLinkedStructMapAsync(identifier.VolumePart!, workStore);

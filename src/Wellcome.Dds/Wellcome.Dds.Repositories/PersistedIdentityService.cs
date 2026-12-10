@@ -226,9 +226,9 @@ public class PersistedIdentityService(
             return parsed;
         }
 
-        if (parsed.Source == Source.Calm)
+        if (!ParsingIdentityService.NormalisesCase(parsed))
         {
-            // CALM identifiers can't be case-normalised, so a parsed one carries the casing of whatever
+            // An archive reference can't be case-normalised, so a parsed one carries the casing of whatever
             // was requested. The cache is keyed by the lowercased form: caching it would hand that
             // casing to every other request for the same identifier, and a correctly-cased request
             // would then be redirected to the wrong-cased URL, which doesn't exist in storage.

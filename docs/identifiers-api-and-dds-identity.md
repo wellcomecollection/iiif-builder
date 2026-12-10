@@ -250,34 +250,38 @@ fault and null-and-log is the right response.
 
 ### What reads `Source`
 
-`DdsIdentity.Source` is `sierra` or `calm`. Outside the identity service and display-only views
-(the identity page, bulk analyse, storage ingest), seven places read it, and none of them asks what
-the name says:
+`DdsIdentity.Source` is `sierra` or `calm`. It is stored, shown on the dashboard's identity page,
+and nothing branches on it.
 
-| Where | Test | What it actually wants to know |
+Until December 2026 eight places did, and none of them asked what the name says. In practice
+`Source == Sierra` meant "this is a b number", standing in for three different properties. Each
+place now asks its own question:
+
+| Where | What it wants to know | How it asks |
 | --- | --- | --- |
-| `MetsRepository.GetAsync` | `Source == Sierra` | Is this Goobi METS with the b-number volume/issue structure, so walk `VolumePart` / `IssuePart`? |
-| `Dlcs.GetImagesForIdentifier` | `Source != Sierra` throws | Can the DLCS be queried by a b-number-shaped string reference? |
-| `DashController.ManifestationSearch` | `Source == Sierra` | Is the package identifier already path-safe, or is the underscore form needed? |
-| `DashController.AssetType` | `Source == Sierra` | The same path-safety question |
-| `PeekController.XmlView` | `Source == Sierra` | Can a manifestation id be derived by splitting the filename on `_`? |
-| `BulkWorkflowModel` | counts `Source == Sierra` | How many of these are b numbers? (the text says "are from Sierra") |
-| `PersistedIdentityService.ReadIdentity` | `Source == Calm` | Is this an identifier whose case cannot be normalised? |
+| `MetsRepository.GetAsync` | Is this Goobi METS, with anchor and volume files? | `Generator == Goobi` |
+| `PeekController.IIIF` (links to the full build) | Can this package have more than one manifestation? | `Generator == Goobi` |
+| `PeekController.XmlView` | Are the file names Goobi's, so a manifestation id can be cut from one? | `Generator == Goobi` |
+| `BulkWorkflowModel` | How many of these are digitised? | counts `Generator == Goobi` |
+| `DashController.ManifestationSearch` | Which form of the identifier is safe in a URL path? | no test: `PackageIdentifierPathElementSafe`, which for a b number is the identifier |
+| `DashController.AssetType` | The same | no test: `PathElementSafe` |
+| `PersistedIdentityService.ReadIdentity` | Does parsing give this identifier one casing, so that it is safe to cache? | `ParsingIdentityService.NormalisesCase` |
+| `Dlcs.GetImagesForIdentifier` | Nothing: it had no callers | removed |
 
-In practice `Source == Sierra` means "this is a b number", standing in for three different
-properties: Goobi METS structure, path-safety of the identifier, and case-normalisability. Nothing
-reads it as "the catalogue system the public record came from". Two consequences:
+`Generator` is the right question for the first four because it is the fact they depend on, and
+for a stored identity it is authoritative, set from the workflow message, where `Source` is the
+parser's guess. The case question is different: it is about the form of the identifier and not
+where the item came from, since born-digital material keyed on a b number would still be
+normalised.
 
-- The registry must not *replace* `Source` with the public work's source system. For `b18304175`
-  that would be `calm-record-id`, and `MetsRepository` would take the non-Sierra branch and break
-  volume handling for every archive item digitised under a b number. If "which system the public
-  record came from" is ever wanted, it is a new field next to `CatalogueId`, read from the public
-  work's original registry row.
-- These seven sites are the RFC 081 problem in miniature: they branch on `Source` when they mean
-  `Generator`, or `IsBNumber`, or "has a volume suffix convention". An HRID package will be Goobi
-  METS with volume structure and a path-safe, case-stable identifier, but it will not be `sierra`.
-  Each site needs to ask its real question before the first such package arrives. That is HRID
-  work, not registry work, but it was found here.
+Two consequences still hold:
+
+- The registry must not *replace* `Source` with the public work's source system. If "which system
+  the public record came from" is ever wanted, it is a new field next to `CatalogueId`, read from
+  the public work's original registry row.
+- An HRID package will be Goobi METS with volume structure and a path-safe, case-stable identifier.
+  The parser has to give it `Generator == Goobi` and `NormalisesCase` has to recognise its form;
+  nothing else needs to know.
 
 ### For the redirect contract
 
@@ -506,8 +510,9 @@ staging, for the reason in step 1.
 
 ### Later, when there is data to test against
 
-- Add the HRID shape to `ParsingIdentityService` and the candidate generator's stem rule (RFC 085,
-  "Sub-package identity"), and make the seven `Source` readers ask their real question.
+- Add the HRID shape to `ParsingIdentityService`, to `NormalisesCase`, and to the candidate
+  generator's stem rule (RFC 085, "Sub-package identity"). Nothing else branches on what kind of
+  identifier it has: see [What reads `Source`](#what-reads-source).
 - Audit the redirect contract against `CatalogueId` once it is authoritative (RFC 085 next step 3).
 - Provision a production key on the internal usage plan.
 
