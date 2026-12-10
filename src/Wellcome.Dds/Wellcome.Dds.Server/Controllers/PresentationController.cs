@@ -456,47 +456,28 @@ namespace Wellcome.Dds.Server.Controllers
                 {
                     return NotFound();
                 }
-                var bornDigitalManifest = BornDigitalManifestFor(work);
-                if (bornDigitalManifest != null)
-                {
-                    if (fromPresentationPath && bornDigitalManifest == referenceNumber)
-                    {
-                        // We are here because this very Manifest is not in storage: don't redirect to it again
-                        logger.LogDebug("{referenceNumber} is a born digital item with nothing in storage, return 404", referenceNumber);
-                        return NotFound();
-                    }
-                    logger.LogDebug("{referenceNumber} is born digital item {manifest}, redirecting", referenceNumber, bornDigitalManifest);
-                    return Redirect(uriPatterns.Manifest(bornDigitalManifest));
-                }
                 if (work.HasIIIFDigitalLocation())
                 {
                     logger.LogDebug("{referenceNumber} has digital location", referenceNumber);
                     var refAsDdsId = identityService.GetIdentity(referenceNumber);
                     // Should we instead get the work from the Manifestations table at this point?
-                    var bNumber = ManifestBNumber(work);
-                    if (bNumber.HasText())
+                    var manifestIdentifier = ManifestIdentifier(work);
+                    if (manifestIdentifier.HasText())
                     {
-                        logger.LogDebug("Found bNumber for {referenceNumber}: {bNumber}", referenceNumber, bNumber);
-                        var bNumberAsDdsId = identityService.GetIdentity(bNumber);
+                        logger.LogDebug("Found Manifest identifier for {referenceNumber}: {manifestIdentifier}", referenceNumber, manifestIdentifier);
+                        var manifestAsDdsId = identityService.GetIdentity(manifestIdentifier);
                         // There's a slim chance of a circular redirect without checking this;
-                        // don't redirect if it's already a b-number. It shouldn't be! 
-                        if (refAsDdsId != bNumberAsDdsId)
+                        // don't redirect if what was asked for is already the Manifest's identifier. It shouldn't be! 
+                        if (refAsDdsId != manifestAsDdsId)
                         {
-                            logger.LogDebug("They are different, so redirecting to {bNumber}", bNumber);
-                            return Redirect(uriPatterns.Manifest(bNumber));
+                            logger.LogDebug("They are different, so redirecting to {manifestAsDdsId}", manifestAsDdsId);
+                            return Redirect(uriPatterns.Manifest(manifestAsDdsId.Value));
                         }
-                        logger.LogDebug("{refAsDdsId} and {bNumberAsDdsId} are the same so return 404", refAsDdsId, bNumberAsDdsId);
+                        logger.LogDebug("{refAsDdsId} and {manifestAsDdsId} are the same so return 404", refAsDdsId, manifestAsDdsId);
                         return NotFound();
                     }
                     
-                    // TODO - need to decide whether to use the manifestations data or the digital location from the work
-                    // we already have the digital location, what does it look like for born digital?
-                    // or we can do this:
-                    // ddsContext.GetManifestationByAnyIdentifier(referenceNumber);
-                    // ... redirect... avoiding circular ref.
-                    
-                    logger.LogInformation("Has digital location but can't get bNumber for {referenceNumber}, return 404", referenceNumber);
-                    // but for now:
+                    logger.LogInformation("Has digital location but can't get a Manifest identifier for {referenceNumber}, return 404", referenceNumber);
                     return NotFound();
                 }
 
@@ -523,36 +504,21 @@ namespace Wellcome.Dds.Server.Controllers
         
         
         /// <summary>
-        /// The b-number whose Manifest or Collection a work with a IIIF digital location points to. A work
-        /// merged from a print and an e-record carries both b-numbers, and the catalogue may list the print
-        /// one first, so prefer the b-number in the digital location itself; fall back to the first Sierra
-        /// b-number for locations that don't name one.
-        /// </summary>
-        private static string ManifestBNumber(Work work) =>
-            work.GetDigitisedBNumbers().FirstOrDefault() ?? work.GetSierraSystemBNumbers().FirstOrDefault();
-
-        /// <summary>
-        /// The identifier of the born digital Manifest the DDS has built for this work, if there is one.
+        /// The identifier of the Manifest or Collection that a work with a IIIF digital location points to.
         ///
-        /// A born digital item has a Sierra record as well as its archive record, so its work carries a
-        /// b-number, but there is no Manifest under that b-number: the Manifest is under the archive
-        /// reference. The catalogue finds the work for a reference in any casing; the manifestations
-        /// table has the reference as it is in storage.
+        /// For a digitised item that is a b-number. A work merged from a print and an e-record carries both
+        /// b-numbers, and the catalogue may list the print one first, so prefer the b-number in the digital
+        /// location itself.
+        ///
+        /// A born digital item's work carries a b-number too, from its Sierra record, but there is no
+        /// Manifest under it: the Manifest is under the archive reference, which is what its digital
+        /// location names, in the casing it has in storage. So take whatever the location names before
+        /// falling back to the first Sierra b-number, which is for a location that names nothing we can read.
         /// </summary>
-        private string? BornDigitalManifestFor(Work work)
-        {
-            if (work.Id.IsNullOrWhiteSpace())
-            {
-                return null;
-            }
-            var manifestation = ddsContext.Manifestations.FirstOrDefault(mf => mf.WorkId == work.Id);
-            if (manifestation?.ManifestationIdentifier == null || manifestation.PackageIdentifier.IsBNumber())
-            {
-                // Digitised: the b-number is taken from the work, which knows whether it is one Manifest or many
-                return null;
-            }
-            return manifestation.ManifestationIdentifier;
-        }
+        private static string ManifestIdentifier(Work work) =>
+            work.GetDigitisedBNumbers().FirstOrDefault()
+            ?? work.GetIiifPresentationIdentifiers().FirstOrDefault()
+            ?? work.GetSierraSystemBNumbers().FirstOrDefault();
 
         /// <summary> 
         /// IIIF 2 - Handles all archive CALM ref numbers.
@@ -576,19 +542,15 @@ namespace Wellcome.Dds.Server.Controllers
                 {
                     return NotFound();
                 }
-                var bornDigitalManifest = BornDigitalManifestFor(work);
-                if (bornDigitalManifest != null)
-                {
-                    return Redirect(uriPatterns.Manifest(bornDigitalManifest).AsV2());
-                }
                 if (work.HasIIIFDigitalLocation())
                 {
-                    var bNumber = ManifestBNumber(work);
-                    if (!bNumber.HasText())
+                    var manifestIdentifier = ManifestIdentifier(work);
+                    if (!manifestIdentifier.HasText())
                     {
                         return NotFound();
                     }
-                    return Redirect(uriPatterns.Manifest(bNumber).AsV2());
+                    var manifestAsDdsId = identityService.GetIdentity(manifestIdentifier);
+                    return Redirect(uriPatterns.Manifest(manifestAsDdsId.Value).AsV2());
                 }
 
                 var v3Coll = iiifBuilder.BuildArchiveNode(work);

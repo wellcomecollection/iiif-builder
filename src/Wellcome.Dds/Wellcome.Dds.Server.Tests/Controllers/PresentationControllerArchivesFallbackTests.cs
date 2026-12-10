@@ -1,16 +1,13 @@
-using System;
 using System.Threading.Tasks;
 using FakeItEasy;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Wellcome.Dds.Catalogue;
 using Wellcome.Dds.Common;
 using Wellcome.Dds.IIIFBuilding;
-using Wellcome.Dds.Repositories;
 using Wellcome.Dds.Server.Controllers;
 using Xunit;
 
@@ -21,16 +18,14 @@ namespace Wellcome.Dds.Server.Tests.Controllers
     /// <summary>
     /// The archives routes, and the presentation path's fallback when nothing is stored, redirect a work
     /// with a IIIF digital location to its Manifest. The b-number they redirect to must be the digitised one.
-    /// A born digital item is redirected to the Manifest under its archive reference, as the DDS holds it,
-    /// and not to the b-number of its Sierra record, where there is nothing.
+    /// A born digital item is redirected to the Manifest its digital location names, under its archive
+    /// reference, and not to the b-number of its Sierra record, where there is nothing.
     /// </summary>
     public class PresentationControllerArchivesFallbackTests
     {
         private const string Root = "https://test.linkeddata/presentation";
 
         private readonly ICatalogue catalogue = A.Fake<ICatalogue>();
-        private readonly DdsContext ddsContext = new(new DbContextOptionsBuilder<DdsContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         private readonly PresentationController sut;
 
         public PresentationControllerArchivesFallbackTests()
@@ -49,7 +44,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
                 options,
                 null,
                 new UriPatterns(options),
-                ddsContext,
+                null,
                 A.Fake<IIIIFBuilder>(),
                 catalogue,
                 null,
@@ -126,43 +121,16 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/b30413552");
         }
 
-        [Fact]
-        public async Task A_location_that_names_no_b_number_falls_back_to_the_Sierra_b_number()
-        {
-            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PPCRI/A/1")).Returns(WorkWith(
-                "https://iiif.wellcomecollection.org/presentation/PPCRI_A_1", "b16784613"));
-
-            var result = await sut.ArchivesReference("PPCRI/A/1", fromPresentationPath: true);
-
-            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/b16784613");
-        }
-
-        // sjr92kt4: a born digital item. Its work has a Sierra record too, and the DDS has built its Manifest.
-        private const string BornDigitalWorkId = "sjr92kt4";
-
-        private void GivenABornDigitalItem(string requested, string? iiifLocation, string storedAs = "PPJLE/A/5/3")
-        {
-            var work = iiifLocation == null
-                ? new Work { Id = BornDigitalWorkId, ReferenceNumber = "PP/JLE/A/5/3" }
-                : WorkWith(iiifLocation, "b33743000");
-            work.Id = BornDigitalWorkId;
-            A.CallTo(() => catalogue.GetWorkByOtherIdentifier(requested)).Returns(work);
-            ddsContext.Manifestations.Add(new Manifestation
-            {
-                Id = storedAs,
-                PackageIdentifier = storedAs,
-                ManifestationIdentifier = storedAs,
-                WorkId = BornDigitalWorkId,
-                CalmRef = storedAs
-            });
-            ddsContext.SaveChanges();
-        }
+        // sjr92kt4: a born digital item. Its work has a Sierra record too, but the Manifest is under the reference.
+        private void GivenABornDigitalItem(string requested, string iiifLocation) =>
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier(requested)).Returns(WorkWith(iiifLocation, "b33743000"));
 
         [Theory]
-        [InlineData("ppjle/a/5/3")]
+        [InlineData("ppjle/a/5/3")]  // wrong case: the catalogue finds the work all the same
         [InlineData("PPJLE/a/5/3")]
-        [InlineData("PP/JLE/A/5/3")]
-        public async Task A_born_digital_item_asked_for_in_another_form_redirects_to_its_Manifest(string requested)
+        [InlineData("PP/JLE/A/5/3")] // the catalogue's form of the reference
+        public async Task A_born_digital_item_asked_for_in_another_form_redirects_to_the_Manifest_its_location_names(
+            string requested)
         {
             GivenABornDigitalItem(requested, "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
@@ -171,10 +139,13 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
         }
 
-        [Fact]
-        public async Task A_born_digital_item_the_catalogue_gives_no_location_for_still_redirects_to_its_Manifest()
+        [Theory]
+        [InlineData("https://iiif.wellcomecollection.org/presentation/PPJLE_A_5_3")]
+        [InlineData("https://iiif.wellcomecollection.org/presentation/v2/PPJLE/A/5/3")]
+        [InlineData("https://iiif.wellcomecollection.org/presentation/PPJLE%2FA%2F5%2F3")]
+        public async Task A_born_digital_location_in_any_of_its_forms_gives_the_Manifest_with_slashes(string iiifLocation)
         {
-            GivenABornDigitalItem("ppjle/a/5/3", iiifLocation: null);
+            GivenABornDigitalItem("ppjle/a/5/3", iiifLocation);
 
             var result = await sut.ArchivesReference("ppjle/a/5/3", fromPresentationPath: true);
 
@@ -182,29 +153,19 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         }
 
         [Fact]
-        public async Task The_archives_route_redirects_a_born_digital_item_to_its_Manifest()
-        {
-            GivenABornDigitalItem("PPJLE/A/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
-
-            var result = await sut.ArchivesReference("PPJLE/A/5/3");
-
-            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
-        }
-
-        [Fact]
-        public async Task The_IIIF_2_route_redirects_a_born_digital_item_to_its_Manifest()
+        public async Task A_born_digital_item_is_not_redirected_to_the_b_number_of_its_Sierra_record()
         {
             GivenABornDigitalItem("ppjle/a/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
-            var result = await sut.ArchivesReferenceV2("ppjle/a/5/3");
+            var result = await sut.ArchivesReference("ppjle/a/5/3", fromPresentationPath: true);
 
-            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/3");
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().NotContain("b33743000");
         }
 
         [Fact]
-        public async Task A_born_digital_Manifest_that_is_not_in_storage_is_404_and_not_a_redirect_to_itself()
+        public async Task A_born_digital_Manifest_asked_for_as_it_is_named_is_404_and_not_a_redirect_to_itself()
         {
-            // The presentation path only falls back to here when the Manifest asked for is not in storage
+            // The presentation path only falls back to here when there is nothing in storage for the request
             GivenABornDigitalItem("PPJLE/A/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
             var result = await sut.ArchivesReference("PPJLE/A/5/3", fromPresentationPath: true);
@@ -213,29 +174,31 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         }
 
         [Fact]
-        public async Task A_digitised_item_with_a_stored_Manifest_still_takes_its_b_number_from_the_work()
+        public async Task The_IIIF_2_route_redirects_a_born_digital_item_to_the_Manifest_its_location_names()
         {
-            // A work with many volumes has many rows; the work says which b-number is the whole thing
-            GivenAMergedPrintAndERecord("b12705251");
-            ddsContext.Manifestations.Add(new Manifestation
-            {
-                Id = "b30413552_0002",
-                PackageIdentifier = "b30413552",
-                ManifestationIdentifier = "b30413552_0002",
-                WorkId = "nadgt6ed"
-            });
-            ddsContext.SaveChanges();
+            GivenABornDigitalItem("PP/JLE/A/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
-            var result = await sut.ArchivesReference("b12705251", fromPresentationPath: true);
+            var result = await sut.ArchivesReferenceV2("PP/JLE/A/5/3");
 
-            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/b30413552");
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/3");
         }
 
         [Fact]
-        public async Task The_IIIF_2_route_is_404_when_the_work_has_no_b_number()
+        public async Task A_location_that_names_nothing_falls_back_to_the_Sierra_b_number()
         {
             A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PPCRI/A/1")).Returns(WorkWith(
-                "https://iiif.wellcomecollection.org/presentation/PPCRI_A_1"));
+                "https://example.org/somewhere/else", "b16784613"));
+
+            var result = await sut.ArchivesReference("PPCRI/A/1", fromPresentationPath: true);
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/b16784613");
+        }
+
+        [Fact]
+        public async Task The_IIIF_2_route_is_404_when_the_location_names_nothing_and_the_work_has_no_b_number()
+        {
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PPCRI/A/1")).Returns(WorkWith(
+                "https://example.org/somewhere/else"));
 
             var result = await sut.ArchivesReferenceV2("PPCRI/A/1");
 
