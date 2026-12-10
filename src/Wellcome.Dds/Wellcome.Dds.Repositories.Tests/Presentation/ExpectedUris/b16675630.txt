@@ -1,0 +1,13 @@
+# v3/b16675630
+https://iiif.wellcomecollection.org/presentation/b16675630
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/poster-b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/poster-b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg/painting
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/poster-b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg/painting/anno
+https://iiif.wellcomecollection.org/thumb/b16675630
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg
+https://iiif.wellcomecollection.org/av/b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg/full/full/max/max/0/default.mp4
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg/painting
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/b16675630_0055-0000-3718-0000-0-0000-0000-0.mpg/painting/anno
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/b16675630_0055-0000-3718-0000-0-0000-0000-0.pdf/supplementing
+https://iiif.wellcomecollection.org/file/b16675630_0055-0000-3718-0000-0-0000-0000-0.pdf
+https://iiif.wellcomecollection.org/presentation/b16675630/canvases/b16675630_0055-0000-3718-0000-0-0000-0000-0.pdf/supplementing/transcript

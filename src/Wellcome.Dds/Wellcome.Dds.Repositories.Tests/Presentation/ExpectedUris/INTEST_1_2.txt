@@ -1,0 +1,6 @@
+# v3/INTEST/1/2
+https://iiif.wellcomecollection.org/presentation/INTEST/1/2
+https://iiif.wellcomecollection.org/presentation/INTEST/1/2/canvases/INTEST_1_2---A_synthetic_test_document.ppt
+https://iiif.wellcomecollection.org/file/INTEST_1_2---A_synthetic_test_document.ppt
+https://iiif.wellcomecollection.org/presentation/INTEST/1/2/canvases/INTEST_1_2---A_synthetic_test_document.ppt/painting
+https://iiif.wellcomecollection.org/presentation/INTEST/1/2/canvases/INTEST_1_2---A_synthetic_test_document.ppt/painting/anno

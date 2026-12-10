@@ -1,0 +1,1454 @@
+<mets:mets xmlns:dv="http://dfg-viewer.de/" xmlns:mets="http://www.loc.gov/METS/" xmlns:mods="http://www.loc.gov/mods/v3" xmlns:ns3="http://wellcome.ac.uk/" xmlns:premis="http://www.loc.gov/premis/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OBJID="309972" xsi:schemaLocation="http://www.loc.gov/standards/premis/ http://www.loc.gov/standards/premis/v2/premis-v2-0.xsd http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-7.xsd http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd http://www.loc.gov/standards/mix/ http://www.loc.gov/standards/mix/mix.xsd">
+  <mets:metsHdr CREATEDATE="2019-05-20T02:45:02Z">
+    <mets:agent OTHERTYPE="SOFTWARE" ROLE="CREATOR" TYPE="OTHER">
+      <mets:name>Goobi - 8dd80 - 2018-12-15 21:18:52+0000</mets:name>
+      <mets:note>Goobi</mets:note>
+    </mets:agent>
+  </mets:metsHdr>
+  <mets:dmdSec ID="DMDLOG_0001">
+    <mets:mdWrap MDTYPE="MODS">
+      <mets:xmlData>
+        <mods:mods>
+          <mods:part order="01" type="host">
+            <mods:detail>
+              <mods:number>01</mods:number>
+            </mods:detail>
+          </mods:part>
+          <mods:relatedItem type="host">
+            <mods:recordInfo>
+              <mods:recordIdentifier source="gbv-ppn">b30777537</mods:recordIdentifier>
+            </mods:recordInfo>
+          </mods:relatedItem>
+          <mods:recordInfo>
+            <mods:recordIdentifier source="gbv-ppn">b30777537_0001</mods:recordIdentifier>
+          </mods:recordInfo>
+          <mods:accessCondition type="dz">PDM</mods:accessCondition>
+          <mods:accessCondition type="player">63</mods:accessCondition>
+          <mods:accessCondition type="status">Open</mods:accessCondition>
+          <mods:originInfo>
+            <mods:edition>[Electronic ed.]</mods:edition>
+            <mods:dateCaptured encoding="w3cdtf">2012</mods:dateCaptured>
+          </mods:originInfo>
+          <mods:extension>
+            <ns3:wt>
+              <ns3:volumeNumber>0001</ns3:volumeNumber>
+            </ns3:wt>
+          </mods:extension>
+        </mods:mods>
+      </mets:xmlData>
+    </mets:mdWrap>
+  </mets:dmdSec>
+  <mets:dmdSec ID="DMDPHYS_0000">
+    <mets:mdWrap MDTYPE="MODS">
+      <mets:xmlData>
+        <mods:mods>
+          <mods:originInfo>
+            <mods:dateCaptured encoding="w3cdtf">840721</mods:dateCaptured>
+          </mods:originInfo>
+          <mods:physicalDescription>
+            <mods:digitalOrigin>Wellcome Trust</mods:digitalOrigin>
+          </mods:physicalDescription>
+        </mods:mods>
+      </mets:xmlData>
+    </mets:mdWrap>
+  </mets:dmdSec>
+  <mets:amdSec ID="AMD">
+    <mets:techMD ID="AMD_0001">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0001.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>ef41ae97-4fb9-4331-a04b-877949e3aa81</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3770</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2869</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>4a08c4e5f87074d27d57722152583cb67dc8a4c3</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>863713</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0002">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0002.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>234b14a2-32d4-4e9b-99b8-83bde09ae95f</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>36fbdc27b2e082fa0e3747db977fefa50b4433f0</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>645983</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0003">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0003.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>16606cb8-5ba5-4759-9dd9-08727c72e83d</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>9c0cefad603921e478cfebdf280cd0f4bfa80824</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1100717</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0004">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0004.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>04b963d6-3364-4f2a-8f2b-535d6532e461</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>4696be615923ad3f041d8be94fedede654c651e6</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1248912</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0005">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0005.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>6ecb0f9a-37c4-4ba6-9edf-f9517c489224</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>8464fef065646f296a05e77d96c34247cdf1157b</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1149481</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0006">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0006.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>2b1400f4-844a-4c59-88d4-d0e87fcc5446</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>91b3633194a6ed0748ac3e02daed871271069ed0</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1002481</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0007">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0007.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>267ed945-f3ca-4e38-a27f-ea3852d0c369</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>13653cb45bed1b1a8cef637923cec3b1755c73b4</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1114474</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0008">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0008.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>5493874a-aa87-4a1f-b221-24580af9d7fd</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>a6f857ae411ae307c203ad1fc857de67136f52ba</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1054093</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0009">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0009.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>5cc0bd96-187a-4443-aef6-75f703a21512</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>0d99cd751c26e26a69bc550832871abe49327034</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1098838</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0010">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0010.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>1e7b1a0b-7b97-4875-ab76-bdcfde4f825d</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>23b8e835495e23da3162cf529a2a02a23ceefbdd</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1100697</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0011">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0011.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>8445d8be-af09-4a8e-abeb-b22634edbc64</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>37eff616f1dc7064c48d4302b07176c02fcf8e8c</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1155692</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0012">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0012.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>7a3f1530-d180-47b3-a5c7-9d1bff1d3fcf</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>1b5e2fc8a1ba08dc6e4a56fad01bec5ab8b6f317</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1180525</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0013">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0013.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>c2662680-23a9-4f05-8367-9d84f5ec3c41</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>a8be9b6d0b6b443a7b67fde6ffa881a502e9b95c</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1191880</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0014">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0014.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>5083b52d-88fe-442b-89fc-44597c2b3ee5</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>2a38c459286c3e22b5b8bdf6cb9f5438a33c924c</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1030054</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0015">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0015.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>04d7a454-03e9-43a5-ae40-cc7fe12a97fa</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>6dbc18e53fcf6c260f991df7cfc034c10cffb27a</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1150357</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0016">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0016.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>c2be37c5-413a-4188-a5dd-538a43ad36c9</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>790a9223af6d59010b7dc2d6d5312ab49ebe2648</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1004932</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0017">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0017.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>aa2e578a-7b69-4696-b7aa-93f918c657cf</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>b96669c08a99a62be89c220a72874908f37d4c6a</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>983984</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0018">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0018.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>910421a9-0c59-4b33-9c9b-00271bb184c6</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>3f8cdd696ddd6354c254d27807a69db882c99138</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1140808</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0019">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0019.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>05fa0067-0623-492a-87f7-28629c2b7d39</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>ca3d690f0198c9ee7496a3a0b97280ca551ae411</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1160700</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0020">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0020.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>6d068439-b0c2-4cec-8bba-f71bf8ad6fcf</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>4d48ba8ace6eadc8a1a602c4fd31aa3a0a5a944e</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1045828</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0021">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0021.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>c25ba92a-4c29-4aca-8518-e577f8fc6373</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>290a751a69d6893a5bcfb14acb863d2c43d520ac</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1093063</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0022">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0022.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>7ab9ad37-6ed4-4d6f-af62-2cdcc242d0d6</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3782</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2719</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>1cecce4df1bbcf3055aa37e2f21d11a97a072af3</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1112601</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0023">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0023.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>9dd7ce18-8883-43b3-b6d3-b18a67ce9fe9</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3740</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2653</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>71141c0e8008361b14ddb94ab882c231085ccdee</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>1008846</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0024">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0024.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>33ee1ce2-4f21-4045-ad1a-57eca358c368</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3722</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2551</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>fe4e0f1d55733cf8e355fecff259cc564fab363a</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>975666</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0025">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0025.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>3239e972-43a1-4631-b15d-f30a71779c16</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3722</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2551</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>51e26da024d8e708648b21057839244032ced1db</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>270906</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:techMD ID="AMD_0026">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+        <mets:xmlData>
+          <premis:object version="3.0" xsi:schemaLocation="http://www.loc.gov/premis/v3 http://www.loc.gov/standards/premis/v3/premis.xsd" xsi:type="premis:file">
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>local</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>b30777537_0001_0026.jp2</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:objectIdentifier>
+              <premis:objectIdentifierType>uuid</premis:objectIdentifierType>
+              <premis:objectIdentifierValue>0c704fdb-22e8-4b1c-beef-2ebfe8a05b88</premis:objectIdentifierValue>
+            </premis:objectIdentifier>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageHeight</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>3524</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:significantProperties>
+              <premis:significantPropertiesType>ImageWidth</premis:significantPropertiesType>
+              <premis:significantPropertiesValue>2527</premis:significantPropertiesValue>
+            </premis:significantProperties>
+            <premis:objectCharacteristics>
+              <premis:compositionLevel />
+              <premis:fixity>
+                <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                <premis:messageDigest>fbedb1ae80177bc49943fc4cc4ee3776435c7f72</premis:messageDigest>
+              </premis:fixity>
+              <premis:size>305640</premis:size>
+              <premis:format>
+                <premis:formatDesignation>
+                  <premis:formatName>JP2 (JPEG 2000 part 1)</premis:formatName>
+                </premis:formatDesignation>
+                <premis:formatRegistry>
+                  <premis:formatRegistryName>PRONOM</premis:formatRegistryName>
+                  <premis:formatRegistryKey>x-fmt/392</premis:formatRegistryKey>
+                </premis:formatRegistry>
+              </premis:format>
+            </premis:objectCharacteristics>
+          </premis:object>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:techMD>
+    <mets:rightsMD ID="RIGHTS">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
+        <mets:xmlData>
+          <dv:rights>
+            <dv:owner>Wellcome Collection</dv:owner>
+            <dv:ownerLogo>http://wellcomelibrary.org/assets/img/wellcome-logo.png</dv:ownerLogo>
+            <dv:ownerSiteURL>http://wellcomelibrary.org</dv:ownerSiteURL>
+            <dv:ownerContact>wdl@wellcome.ac.uk</dv:ownerContact>
+          </dv:rights>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:rightsMD>
+    <mets:digiprovMD ID="DIGIPROV">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVLINKS">
+        <mets:xmlData>
+          <dv:links>
+            <dv:reference>b30777537_0001</dv:reference>
+            <dv:presentation>b30777537_0001</dv:presentation>
+          </dv:links>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:digiprovMD>
+  </mets:amdSec>
+  <mets:fileSec>
+    <mets:fileGrp USE="OBJECTS">
+      <mets:file ID="FILE_0001_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0001.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0002_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0002.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0003_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0003.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0004_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0004.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0005_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0005.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0006_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0006.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0007_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0007.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0008_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0008.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0009_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0009.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0010_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0010.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0011_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0011.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0012_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0012.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0013_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0013.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0014_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0014.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0015_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0015.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0016_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0016.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0017_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0017.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0018_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0018.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0019_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0019.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0020_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0020.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0021_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0021.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0022_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0022.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0023_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0023.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0024_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0024.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0025_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0025.jp2" />
+      </mets:file>
+      <mets:file ID="FILE_0026_OBJECTS" MIMETYPE="image/jp2">
+        <mets:FLocat LOCTYPE="URL" xlink:href="objects/b30777537_0001_0026.jp2" />
+      </mets:file>
+    </mets:fileGrp>
+    <mets:fileGrp USE="ALTO">
+      <mets:file ID="FILE_0001_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0001.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0002_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0002.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0003_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0003.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0004_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0004.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0005_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0005.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0006_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0006.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0007_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0007.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0008_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0008.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0009_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0009.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0010_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0010.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0011_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0011.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0012_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0012.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0013_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0013.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0014_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0014.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0015_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0015.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0016_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0016.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0017_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0017.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0018_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0018.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0019_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0019.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0020_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0020.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0021_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0021.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0022_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0022.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0023_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0023.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0024_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0024.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0025_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0025.xml" />
+      </mets:file>
+      <mets:file ID="FILE_0026_ALTO" MIMETYPE="application/xml">
+        <mets:FLocat LOCTYPE="URL" xlink:href="alto/b30777537_0001_0026.xml" />
+      </mets:file>
+    </mets:fileGrp>
+  </mets:fileSec>
+  <mets:structMap TYPE="LOGICAL">
+    <mets:div ID="LOG_0002" LABEL="Dissertatio inauguralis medica de immoderata haemorrhoidum fluxione /" TYPE="MultipleManifestation">
+      <mets:mptr LOCTYPE="URL" xlink:href="b30777537.xml" />
+      <mets:div ADMID="AMD" DMDID="DMDLOG_0001" ID="LOG_0003" ORDER="01" TYPE="Monograph">
+        <mets:div ID="LOG_0004" TYPE="Cover" />
+        <mets:div ID="LOG_0005" TYPE="Cover" />
+      </mets:div>
+    </mets:div>
+  </mets:structMap>
+  <mets:structMap TYPE="PHYSICAL">
+    <mets:div DMDID="DMDPHYS_0000" ID="PHYS_0000" TYPE="physSequence">
+      <mets:div ADMID="AMD_0001" ID="PHYS_0001" ORDER="1" ORDERLABEL=" - " TYPE="page">
+        <mets:fptr FILEID="FILE_0001_OBJECTS" />
+        <mets:fptr FILEID="FILE_0001_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0002" ID="PHYS_0002" ORDER="2" ORDERLABEL=" - " TYPE="page">
+        <mets:fptr FILEID="FILE_0002_OBJECTS" />
+        <mets:fptr FILEID="FILE_0002_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0003" ID="PHYS_0003" ORDER="3" ORDERLABEL=" - " TYPE="page">
+        <mets:fptr FILEID="FILE_0003_OBJECTS" />
+        <mets:fptr FILEID="FILE_0003_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0004" ID="PHYS_0004" ORDER="4" ORDERLABEL="4" TYPE="page">
+        <mets:fptr FILEID="FILE_0004_OBJECTS" />
+        <mets:fptr FILEID="FILE_0004_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0005" ID="PHYS_0005" ORDER="5" ORDERLABEL="5" TYPE="page">
+        <mets:fptr FILEID="FILE_0005_OBJECTS" />
+        <mets:fptr FILEID="FILE_0005_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0006" ID="PHYS_0006" ORDER="6" ORDERLABEL="6" TYPE="page">
+        <mets:fptr FILEID="FILE_0006_OBJECTS" />
+        <mets:fptr FILEID="FILE_0006_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0007" ID="PHYS_0007" ORDER="7" ORDERLABEL="7" TYPE="page">
+        <mets:fptr FILEID="FILE_0007_OBJECTS" />
+        <mets:fptr FILEID="FILE_0007_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0008" ID="PHYS_0008" ORDER="8" ORDERLABEL="8" TYPE="page">
+        <mets:fptr FILEID="FILE_0008_OBJECTS" />
+        <mets:fptr FILEID="FILE_0008_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0009" ID="PHYS_0009" ORDER="9" ORDERLABEL="9" TYPE="page">
+        <mets:fptr FILEID="FILE_0009_OBJECTS" />
+        <mets:fptr FILEID="FILE_0009_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0010" ID="PHYS_0010" ORDER="10" ORDERLABEL="10" TYPE="page">
+        <mets:fptr FILEID="FILE_0010_OBJECTS" />
+        <mets:fptr FILEID="FILE_0010_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0011" ID="PHYS_0011" ORDER="11" ORDERLABEL="11" TYPE="page">
+        <mets:fptr FILEID="FILE_0011_OBJECTS" />
+        <mets:fptr FILEID="FILE_0011_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0012" ID="PHYS_0012" ORDER="12" ORDERLABEL="12" TYPE="page">
+        <mets:fptr FILEID="FILE_0012_OBJECTS" />
+        <mets:fptr FILEID="FILE_0012_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0013" ID="PHYS_0013" ORDER="13" ORDERLABEL="13" TYPE="page">
+        <mets:fptr FILEID="FILE_0013_OBJECTS" />
+        <mets:fptr FILEID="FILE_0013_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0014" ID="PHYS_0014" ORDER="14" ORDERLABEL="14" TYPE="page">
+        <mets:fptr FILEID="FILE_0014_OBJECTS" />
+        <mets:fptr FILEID="FILE_0014_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0015" ID="PHYS_0015" ORDER="15" ORDERLABEL="15" TYPE="page">
+        <mets:fptr FILEID="FILE_0015_OBJECTS" />
+        <mets:fptr FILEID="FILE_0015_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0016" ID="PHYS_0016" ORDER="16" ORDERLABEL="16" TYPE="page">
+        <mets:fptr FILEID="FILE_0016_OBJECTS" />
+        <mets:fptr FILEID="FILE_0016_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0017" ID="PHYS_0017" ORDER="17" ORDERLABEL="17" TYPE="page">
+        <mets:fptr FILEID="FILE_0017_OBJECTS" />
+        <mets:fptr FILEID="FILE_0017_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0018" ID="PHYS_0018" ORDER="18" ORDERLABEL="18" TYPE="page">
+        <mets:fptr FILEID="FILE_0018_OBJECTS" />
+        <mets:fptr FILEID="FILE_0018_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0019" ID="PHYS_0019" ORDER="19" ORDERLABEL="19" TYPE="page">
+        <mets:fptr FILEID="FILE_0019_OBJECTS" />
+        <mets:fptr FILEID="FILE_0019_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0020" ID="PHYS_0020" ORDER="20" ORDERLABEL="20" TYPE="page">
+        <mets:fptr FILEID="FILE_0020_OBJECTS" />
+        <mets:fptr FILEID="FILE_0020_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0021" ID="PHYS_0021" ORDER="21" ORDERLABEL="21" TYPE="page">
+        <mets:fptr FILEID="FILE_0021_OBJECTS" />
+        <mets:fptr FILEID="FILE_0021_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0022" ID="PHYS_0022" ORDER="22" ORDERLABEL="22" TYPE="page">
+        <mets:fptr FILEID="FILE_0022_OBJECTS" />
+        <mets:fptr FILEID="FILE_0022_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0023" ID="PHYS_0023" ORDER="23" ORDERLABEL="23" TYPE="page">
+        <mets:fptr FILEID="FILE_0023_OBJECTS" />
+        <mets:fptr FILEID="FILE_0023_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0024" ID="PHYS_0024" ORDER="24" ORDERLABEL="24" TYPE="page">
+        <mets:fptr FILEID="FILE_0024_OBJECTS" />
+        <mets:fptr FILEID="FILE_0024_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0025" ID="PHYS_0025" ORDER="25" ORDERLABEL="25" TYPE="page">
+        <mets:fptr FILEID="FILE_0025_OBJECTS" />
+        <mets:fptr FILEID="FILE_0025_ALTO" />
+      </mets:div>
+      <mets:div ADMID="AMD_0026" ID="PHYS_0026" ORDER="26" ORDERLABEL=" - " TYPE="page">
+        <mets:fptr FILEID="FILE_0026_OBJECTS" />
+        <mets:fptr FILEID="FILE_0026_ALTO" />
+      </mets:div>
+    </mets:div>
+  </mets:structMap>
+  <mets:structLink>
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0001" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0002" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0003" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0004" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0005" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0006" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0007" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0008" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0009" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0010" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0011" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0012" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0013" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0014" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0015" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0016" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0017" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0018" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0019" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0020" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0021" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0022" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0023" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0024" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0025" />
+    <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0026" />
+    <mets:smLink xlink:from="LOG_0004" xlink:to="PHYS_0001" />
+    <mets:smLink xlink:from="LOG_0005" xlink:to="PHYS_0026" />
+  </mets:structLink>
+</mets:mets>
