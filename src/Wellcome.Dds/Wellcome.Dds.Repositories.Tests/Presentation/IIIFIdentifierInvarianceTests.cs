@@ -47,6 +47,8 @@ namespace Wellcome.Dds.Repositories.Tests.Presentation
     ///    cover a volume that is asked for before it has a row of its own, when only its package has one.
     ///  - Identity_Says_Where_The_Files_Are checks the facts about each item that decide which storage
     ///    space it is read from. The build cannot see these, because the fixtures are on the file system.
+    ///  - Uris_Do_Not_Depend_On_The_Stored_Source builds each item from stored rows whose Source has
+    ///    been changed. How METS is read depends on what generated it, not on the catalogue system.
     ///  - Uris_Do_Not_Depend_On_The_Catalogue_Work builds each item against a Work as the catalogue
     ///    gives it today and as it will after the migration. It is a tripwire for a published URI
     ///    being taken from the Work; the fake Works have no subjects or archive hierarchy, so links
@@ -535,6 +537,33 @@ namespace Wellcome.Dds.Repositories.Tests.Presentation
                 recordedUris.Should().NotBeEmpty();
                 uris[storageKey].Should().Contain(recordedUris, $"every URI recorded for {storageKey} should still be published");
             }
+        }
+
+        /// <summary>
+        /// Nothing that is built depends on which catalogue system the identity says the item came
+        /// from. What decides how the METS is read is which system generated it. So the stored Source
+        /// can be given a new value, as it may be when Sierra goes, without changing a URI.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Packages))]
+        public async Task Uris_Do_Not_Depend_On_The_Stored_Source(string package)
+        {
+            // Arrange
+            var fixture = FixtureFor(package);
+            var rows = Fixtures.SelectMany(StoredRows).ToList();
+            foreach (var row in rows)
+            {
+                row.Source = "some-other-system";
+            }
+            var identityService = PersistedService(rows);
+            var builder = MakeBuilder(identityService);
+
+            // Act
+            var uris = await BuildAndListUris(
+                identityService, builder, fixture, fixture.PathElementSafe.ToLowerInvariant(), WorkAfterMigration(fixture));
+
+            // Assert
+            ShouldPublishWhatIsRecorded(uris, fixture);
         }
 
         public static IEnumerable<object[]> PackagesWithVolumes =>

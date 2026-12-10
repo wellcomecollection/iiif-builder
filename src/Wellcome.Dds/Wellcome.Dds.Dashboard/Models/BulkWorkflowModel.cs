@@ -53,8 +53,8 @@ public class BulkWorkflowModel
                     invalidLines.Add(line);
                 }
             }
-            var bCount = DdsIdentifiers.Count(ddsId => ddsId.Source == Source.Sierra);
-            IdentifiersSummary = $"{DdsIdentifiers.Count} identifiers of which {bCount} are from Sierra.";
+            var goobiCount = DdsIdentifiers.Count(ddsId => ddsId.Generator == Generator.Goobi);
+            IdentifiersSummary = $"{DdsIdentifiers.Count} identifiers of which {goobiCount} are digitised through Goobi.";
             if (invalidLines.HasItems())
             {
                 IdentifiersSummary += $" {invalidLines.Count} invalid identifier(s) ignored.";

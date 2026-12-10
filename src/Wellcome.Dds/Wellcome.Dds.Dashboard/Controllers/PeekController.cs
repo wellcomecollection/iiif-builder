@@ -103,7 +103,8 @@ namespace Wellcome.Dds.Dashboard.Controllers
                 ErrorMessage = build.Message,
                 Mode = "ace/mode/json",
                 Raw = Url.Action("IIIFRaw", new {id}),
-                IncludeLinksToFullBuild = ddsId.Source == Source.Sierra
+                // only a Goobi package can have more than one manifestation to build
+                IncludeLinksToFullBuild = ddsId.Generator == Generator.Goobi
             };
             return View("Code", model);
         }
@@ -157,10 +158,11 @@ namespace Wellcome.Dds.Dashboard.Controllers
             }
 
             DdsIdentity manifestationIdentifier = null;
-            if (ddsId.Source == Source.Sierra)
+            if (ddsId.Generator == Generator.Goobi)
             {
                 try
                 {
+                    // Goobi names its files for the manifestation they belong to.
                     // we need to get a manifestation ID from just a file path which might be alto etc.
                     var manifestation = parts.Split('/').Last().Split('.')[0];
                     var bParts = manifestation.Split('_');

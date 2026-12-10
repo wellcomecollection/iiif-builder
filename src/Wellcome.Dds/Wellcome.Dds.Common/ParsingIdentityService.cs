@@ -17,6 +17,19 @@ public class ParsingIdentityService(
     {
         return GetIdentity(s, null);
     }
+
+    /// <summary>
+    /// Whether <see cref="Parse"/> gave this identity one casing however it was asked for. True for a
+    /// b number and anything under one. False for an archive reference, which keeps the casing of
+    /// the request because only a stored record knows the true one.
+    ///
+    /// This is about the form of the identifier and not where the item came from: born-digital
+    /// material keyed on a b number would still be normalised.
+    /// </summary>
+    public static bool NormalisesCase(DdsIdentity identity)
+    {
+        return identity.PackageIdentifier.IsBNumber();
+    }
     
     public DdsIdentity GetIdentity(string s, string? generators)
     {

@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Wellcome.Dds.AssetDomain.DigitalObjects;
 using Wellcome.Dds.AssetDomain.Dlcs.Model;
 using Wellcome.Dds.AssetDomain.Dlcs.RestOperations;
-using Wellcome.Dds.Common;
 
 namespace Wellcome.Dds.AssetDomain.Dlcs
 {
@@ -54,16 +53,10 @@ namespace Wellcome.Dds.AssetDomain.Dlcs
         // ============================
         // these methods give us our images back for checking
 
-        // any identifier - delegate to any of the FOUR following by same logic as metsrepository
-        Task<IEnumerable<Image>> GetImagesForIdentifier(DdsIdentity anyIdentifier, DlcsCallContext dlcsCallContext);
-        
         // string 3
         Task<IEnumerable<Image>> GetImagesForIssue(string issueIdentifier, DlcsCallContext dlcsCallContext);
 
         Task<IEnumerable<Image>> GetImagesForString3(string identifier, DlcsCallContext dlcsCallContext);
-        
-        // string 2
-        Task<IEnumerable<Image>> GetImagesForVolume(string volumeIdentifier, DlcsCallContext dlcsCallContext);
         
         // string 1
         Task<IEnumerable<Image>> GetImagesForBNumber(string identifier, DlcsCallContext dlcsCallContext);
