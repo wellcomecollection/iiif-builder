@@ -461,30 +461,23 @@ namespace Wellcome.Dds.Server.Controllers
                     logger.LogDebug("{referenceNumber} has digital location", referenceNumber);
                     var refAsDdsId = identityService.GetIdentity(referenceNumber);
                     // Should we instead get the work from the Manifestations table at this point?
-                    var bNumber = ManifestBNumber(work);
-                    if (bNumber.HasText())
+                    var manifestIdentifier = ManifestIdentifier(work);
+                    if (manifestIdentifier.HasText())
                     {
-                        logger.LogDebug("Found bNumber for {referenceNumber}: {bNumber}", referenceNumber, bNumber);
-                        var bNumberAsDdsId = identityService.GetIdentity(bNumber);
+                        logger.LogDebug("Found Manifest identifier for {referenceNumber}: {manifestIdentifier}", referenceNumber, manifestIdentifier);
+                        var manifestAsDdsId = identityService.GetIdentity(manifestIdentifier);
                         // There's a slim chance of a circular redirect without checking this;
-                        // don't redirect if it's already a b-number. It shouldn't be! 
-                        if (refAsDdsId != bNumberAsDdsId)
+                        // don't redirect if what was asked for is already the Manifest's identifier. It shouldn't be! 
+                        if (refAsDdsId != manifestAsDdsId)
                         {
-                            logger.LogDebug("They are different, so redirecting to {bNumber}", bNumber);
-                            return Redirect(uriPatterns.Manifest(bNumber));
+                            logger.LogDebug("They are different, so redirecting to {manifestAsDdsId}", manifestAsDdsId);
+                            return Redirect(uriPatterns.Manifest(manifestAsDdsId.Value));
                         }
-                        logger.LogDebug("{refAsDdsId} and {bNumberAsDdsId} are the same so return 404", refAsDdsId, bNumberAsDdsId);
+                        logger.LogDebug("{refAsDdsId} and {manifestAsDdsId} are the same so return 404", refAsDdsId, manifestAsDdsId);
                         return NotFound();
                     }
                     
-                    // TODO - need to decide whether to use the manifestations data or the digital location from the work
-                    // we already have the digital location, what does it look like for born digital?
-                    // or we can do this:
-                    // ddsContext.GetManifestationByAnyIdentifier(referenceNumber);
-                    // ... redirect... avoiding circular ref.
-                    
-                    logger.LogInformation("Has digital location but can't get bNumber for {referenceNumber}, return 404", referenceNumber);
-                    // but for now:
+                    logger.LogInformation("Has digital location but can't get a Manifest identifier for {referenceNumber}, return 404", referenceNumber);
                     return NotFound();
                 }
 
@@ -511,13 +504,21 @@ namespace Wellcome.Dds.Server.Controllers
         
         
         /// <summary>
-        /// The b-number whose Manifest or Collection a work with a IIIF digital location points to. A work
-        /// merged from a print and an e-record carries both b-numbers, and the catalogue may list the print
-        /// one first, so prefer the b-number in the digital location itself; fall back to the first Sierra
-        /// b-number for locations that don't name one.
+        /// The identifier of the Manifest or Collection that a work with a IIIF digital location points to.
+        ///
+        /// For a digitised item that is a b-number. A work merged from a print and an e-record carries both
+        /// b-numbers, and the catalogue may list the print one first, so prefer the b-number in the digital
+        /// location itself.
+        ///
+        /// A born digital item's work carries a b-number too, from its Sierra record, but there is no
+        /// Manifest under it: the Manifest is under the archive reference, which is what its digital
+        /// location names, in the casing it has in storage. So take whatever the location names before
+        /// falling back to the first Sierra b-number, which is for a location that names nothing we can read.
         /// </summary>
-        private static string ManifestBNumber(Work work) =>
-            work.GetDigitisedBNumbers().FirstOrDefault() ?? work.GetSierraSystemBNumbers().FirstOrDefault();
+        private static string ManifestIdentifier(Work work) =>
+            work.GetDigitisedBNumbers().FirstOrDefault()
+            ?? work.GetIiifPresentationIdentifiers().FirstOrDefault()
+            ?? work.GetSierraSystemBNumbers().FirstOrDefault();
 
         /// <summary> 
         /// IIIF 2 - Handles all archive CALM ref numbers.
@@ -543,12 +544,13 @@ namespace Wellcome.Dds.Server.Controllers
                 }
                 if (work.HasIIIFDigitalLocation())
                 {
-                    var bNumber = ManifestBNumber(work);
-                    if (!bNumber.HasText())
+                    var manifestIdentifier = ManifestIdentifier(work);
+                    if (!manifestIdentifier.HasText())
                     {
                         return NotFound();
                     }
-                    return Redirect(uriPatterns.Manifest(bNumber).AsV2());
+                    var manifestAsDdsId = identityService.GetIdentity(manifestIdentifier);
+                    return Redirect(uriPatterns.Manifest(manifestAsDdsId.Value).AsV2());
                 }
 
                 var v3Coll = iiifBuilder.BuildArchiveNode(work);

@@ -302,7 +302,10 @@ Places that stop such an item being built or served:
 | `ParsingIdentityService.NormalisesCase` | Only a b number is treated as case-normalised. |
 | `WellcomeBagAwareArchiveStorageMap.FromJObject` | A b number means a Goobi bag: file paths are stored with the identifier replaced by `#`, and the root METS is `{identifier}.xml`. Anything else means an Archivematica bag: paths as they are, root METS found as `METS.{guid}.xml`. `ArchiveStorageServiceWorkStore.GetAwsKey` always makes the `#` replacement before looking a path up. So a Goobi package named `in00012345` cannot find its METS file, and nor can an Archivematica package named for a b number. |
 | `PresentationController.RequiredRedirect` | Normalising a request to its canonical form is worked out differently for a b number. |
-| `WorkExtensions.GetDigitisedBNumbers`, used by `PresentationController.ManifestBNumber` | Reads a b number out of a work's IIIF location, to redirect an archive reference to its Manifest. A location ending `/presentation/in00012345` gives nothing; today the fallback is the work's `sierra-system-number`, which a Folio work will not have. |
+
+The redirect from an archive reference to its Manifest (`PresentationController.ManifestIdentifier`)
+used to be on this list: it read only a b number out of a work's IIIF location. It now takes
+whatever identifier the location names, so a location ending `/presentation/in00012345` is followed.
 
 Places where such an item is only overlooked:
 
