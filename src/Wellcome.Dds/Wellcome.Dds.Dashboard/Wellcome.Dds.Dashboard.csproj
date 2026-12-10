@@ -15,6 +15,9 @@
     <PackageReference Include="AWSSDK.SSOOIDC" Version="3.7.400.97" />
     <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.14" />
+    <!-- Not used directly. Microsoft.Identity.Web brings in 10.0.2, which GHSA-jhxf-6qff-p2jg affects;
+         remove this once Microsoft.Identity.Web asks for 10.0.16 or later itself. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
