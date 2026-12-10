@@ -7,7 +7,10 @@ namespace Wellcome.Dds.Identifiers
 {
     public enum IdentityCrossCheckOutcome
     {
-        /// <summary>The comparison was not made: the Identifiers API is not enabled here.</summary>
+        /// <summary>
+        /// The comparison was not made: the Identifiers API is not enabled here, or the service was
+        /// stopping.
+        /// </summary>
         Skipped,
         /// <summary>The registry and the catalogue search reached the same work.</summary>
         Agree,
@@ -62,7 +65,14 @@ namespace Wellcome.Dds.Identifiers
         /// </summary>
         public bool? SourceBorneOut { get; set; }
 
+        /// <summary>
+        /// Why the outcome is Error: the failure of the registry or the catalogue, cut short if it is
+        /// long. Null for every other outcome.
+        /// </summary>
         public string? Error { get; set; }
+
+        /// <summary>Why the outcome is Skipped. Null for every other outcome.</summary>
+        public string? SkipReason { get; set; }
     }
 
     public interface IIdentityCrossCheck
@@ -70,6 +80,7 @@ namespace Wellcome.Dds.Identifiers
         /// <summary>
         /// Compare and log. Never throws, changes nothing (the identity passed in is only read), and
         /// gives up after a few seconds, with the outcome Error, if the registry or the catalogue is slow.
+        /// If the token is cancelled, because the service is stopping, the outcome is Skipped.
         /// </summary>
         /// <param name="identity">The identity of a package</param>
         /// <param name="searchWorkId">The work id the catalogue search gave for it, or null</param>
