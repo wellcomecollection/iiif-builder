@@ -92,8 +92,8 @@ namespace WorkflowProcessor
             services.AddDlcsClient(Configuration);
             services.AddHttpClient<ICatalogue, WellcomeCollectionCatalogue>();
 
-            // The catalogue's ID registry (RFC 089), distinct from our own IIdentityService; not called on the
-            // write path yet, registered so the dashboard's navigator is available here when it is
+            // The catalogue's ID registry (RFC 089), distinct from our own IIdentityService; only called on the
+            // identity write path, and only when Dds:IdentifiersApiMode is Shadow
             services.AddIdentifiersApi(Configuration);
             services.AddPdfThumbnails(Configuration);
             // libvips: only the trusted loaders (JPEG, PNG, ...) may decode what we hand it

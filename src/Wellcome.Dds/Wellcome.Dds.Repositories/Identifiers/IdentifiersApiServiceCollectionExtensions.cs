@@ -12,7 +12,8 @@ namespace Wellcome.Dds.Repositories.Identifiers
         /// Register the Identifiers API client (RFC 089) from the "IdentifiersApi" configuration section,
         /// or, where it is not enabled, a stand-in that answers every lookup with "no mapping" and never
         /// makes a request. The choice is made once at startup from configuration. Also registers the
-        /// storage probe and the navigator that compose the registry with the catalogue and storage.
+        /// storage probe and the navigator that compose the registry with the catalogue and storage,
+        /// and the cross-check the identity write path makes in shadow mode.
         /// </summary>
         public static IServiceCollection AddIdentifiersApi(this IServiceCollection services, IConfiguration configuration)
         {
@@ -33,6 +34,8 @@ namespace Wellcome.Dds.Repositories.Identifiers
             // scoped: StorageServiceClient is
             services.AddScoped<IStorageServiceProbe, StorageServiceProbe>();
             services.AddScoped<IIdentifierNavigator, IdentifierNavigator>();
+            // used by the identity write path when Dds:IdentifiersApiMode is Shadow
+            services.AddScoped<IIdentityCrossCheck, IdentityCrossCheck>();
             return services;
         }
     }

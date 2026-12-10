@@ -72,6 +72,15 @@
         /// identifier as sent, and not processed. Turn off once senders are fixed.
         /// </summary>
         public bool AcceptManifestationLevelWorkflowIdentifiers { get; set; }
+
+        /// <summary>
+        /// What the identity write path does with the catalogue's identifier registry (RFC 089).
+        /// Off: nothing. Shadow: when a workflow message is processed, ask the registry which work
+        /// the package belongs to, compare with the answer from the catalogue search, and log the
+        /// result. Nothing that is stored or served changes. Needs the IdentifiersApi section to
+        /// carry a key; without one the comparison is skipped.
+        /// </summary>
+        public IdentifiersApiMode IdentifiersApiMode { get; set; } = IdentifiersApiMode.Off;
         public string? DashboardPushBornDigitalQueue { get; set; }
         public string? DashboardPushDigitisedQueue { get; set; }
         

@@ -498,6 +498,35 @@ workflow message takes the write path in `PersistedIdentityService`:
    set `CatalogueId` from the redirect when the registry answered, keep the search fallback when it
    did not (pipeline lag), and set `SourceValidated`.
 
+**Shadow mode is built; write mode is not.** `Dds:IdentifiersApiMode` is `Off` (the default) or
+`Shadow`. In `Shadow`, `PersistedIdentityService` hands the package identity and the work id the
+search gave on this pass to `IIdentityCrossCheck` (`IdentityCrossCheck` in
+`Wellcome.Dds.Repositories/Identifiers`), which makes the two calls in step 1, compares, and logs
+one line. It cannot change the identity and never throws. It does not use the navigator, because
+the navigator depends on the identity service. Only the WorkflowProcessor's staging settings turn
+it on.
+
+Each line starts `Identity cross-check` followed by the outcome, so the lines can be found and
+counted in the logs:
+
+| Outcome | Meaning | Level |
+|---|---|---|
+| `Agree` | Both routes reached the same work | Information, or Warning if the stored `Source` is not borne out |
+| `Disagree` | They reached different works | Warning |
+| `RegistryOnly` | The registry led to a work; the search found none or was ambiguous | Warning |
+| `SearchOnlyNoRegistryRow` | The registry has no `mets` row for the package (pipeline lag, or never minted) | Warning |
+| `SearchOnlyNoWorkAtCanonicalId` | The registry has a row, but the catalogue has no work at its canonical id | Warning |
+| `Neither` | No work by either route | Warning |
+| `Error` | The registry or the catalogue could not be asked | Warning |
+
+`Source` is "borne out" when the work the registry led to carries an identifier type from the
+matching kind of system: `sierra-system-number`, `folio-instance` or `folio-instance-hrid` for
+`sierra`; `calm-record-id` or `axiell-guid` for `calm`. (Archive works already carry `axiell-guid`
+and no `calm-record-id`.)
+
+The logs are kept for seven days, so the lines have to be looked at weekly, or counted and noted
+somewhere that lasts.
+
 Deploy `shadow` to staging. Staging subscribes to the real Goobi and born-digital topics, so it
 processes every new ingest, which is the only traffic that can show anything the probes have not.
 After a few weeks of logs with no unexplained disagreements, flip to `write` on staging, then
