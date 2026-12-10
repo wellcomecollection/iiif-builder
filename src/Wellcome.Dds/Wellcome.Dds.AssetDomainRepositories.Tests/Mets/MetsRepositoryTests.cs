@@ -171,26 +171,16 @@ namespace Wellcome.Dds.AssetDomainRepositories.Tests.Mets
             manifestation.PermittedOperations.Should().Contain("embed").And.Contain("wholeImageHighResAsJpg");
         }
 
+        // The two tests below are about which way MetsRepository reads METS, and no more than that. Such
+        // items could not be read from the storage service today: its storage map still goes by whether
+        // the identifier is a b number.
+
         [Fact]
-        public async Task A_B_Number_From_Archivematica_Is_Read_As_Archivematica_Mets()
+        public async Task A_B_Number_From_Archivematica_Takes_The_Archivematica_Branch()
         {
-            // How METS is read depends on what generated it and not on the form of the identifier.
             // No such item exists today, but RFC 091 allows born-digital material keyed on a b number.
             const string bNumber = "b12345672"; // there is no Goobi METS fixture for this one
-            var parsed = identityService.GetIdentity(bNumber);
-            var identifier = new DdsIdentity
-            {
-                Value = parsed.Value,
-                LowerCaseValue = parsed.LowerCaseValue,
-                PackageIdentifier = parsed.PackageIdentifier,
-                PackageIdentifierPathElementSafe = parsed.PackageIdentifierPathElementSafe,
-                PathElementSafe = parsed.PathElementSafe,
-                Source = parsed.Source,
-                Level = parsed.Level,
-                IsPackageLevelIdentifier = true,
-                Generator = Generator.Archivematica,
-                StorageSpace = StorageSpace.BornDigital
-            };
+            var identifier = Identity(bNumber, Generator.Archivematica, StorageSpace.BornDigital);
             var metsRepository = new MetsRepository(
                 new SinglePackageWorkStorageFactory(workStorageFactory, "MSTEST9999"),
                 new NullLogger<MetsRepository>(),
@@ -201,6 +191,52 @@ namespace Wellcome.Dds.AssetDomainRepositories.Tests.Mets
 
             var manifestation = resource.Should().BeOfType<BornDigitalManifestation>().Subject;
             manifestation.Sequence.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task A_Goobi_Package_That_Is_Not_A_B_Number_Takes_The_Goobi_Branch()
+        {
+            // As an item keyed on a Folio instance HRID will be. Goobi METS for a b number, under another name.
+            const string hrid = "in00012345";
+            var fixtures = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FileSystemMetsFixtures");
+            var renamed = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            Directory.CreateDirectory(renamed);
+            try
+            {
+                File.Copy(Path.Combine(fixtures, "b30074976.xml"), Path.Combine(renamed, $"{hrid}.xml"));
+                var metsRepository = new MetsRepository(
+                    new FileSystemWorkStorageFactory(renamed),
+                    new NullLogger<MetsRepository>(),
+                    Options.Create(new DdsOptions()),
+                    identityService);
+
+                var resource = await metsRepository.GetAsync(Identity(hrid, Generator.Goobi, StorageSpace.Digitised));
+
+                var manifestation = resource.Should().BeOfType<MetsManifestation>().Subject;
+                manifestation.Sequence.Should().NotBeEmpty();
+            }
+            finally
+            {
+                Directory.Delete(renamed, true);
+            }
+        }
+
+        private DdsIdentity Identity(string value, string generator, string storageSpace)
+        {
+            var parsed = identityService.GetIdentity(value);
+            return new DdsIdentity
+            {
+                Value = parsed.Value,
+                LowerCaseValue = parsed.LowerCaseValue,
+                PackageIdentifier = parsed.PackageIdentifier,
+                PackageIdentifierPathElementSafe = parsed.PackageIdentifierPathElementSafe,
+                PathElementSafe = parsed.PathElementSafe,
+                Source = parsed.Source,
+                Level = parsed.Level,
+                IsPackageLevelIdentifier = true,
+                Generator = generator,
+                StorageSpace = storageSpace
+            };
         }
 
         /// <summary>

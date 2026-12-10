@@ -19,7 +19,6 @@ using Wellcome.Dds.AssetDomain.DigitalObjects;
 using Wellcome.Dds.AssetDomain.Dlcs;
 using Wellcome.Dds.AssetDomain.Dlcs.Model;
 using Wellcome.Dds.AssetDomain.Dlcs.RestOperations;
-using Wellcome.Dds.Common;
 
 namespace DlcsWebClient.Dlcs
 {

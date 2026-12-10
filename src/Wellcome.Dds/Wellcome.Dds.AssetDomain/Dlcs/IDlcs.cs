@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Wellcome.Dds.AssetDomain.DigitalObjects;
 using Wellcome.Dds.AssetDomain.Dlcs.Model;
 using Wellcome.Dds.AssetDomain.Dlcs.RestOperations;
-using Wellcome.Dds.Common;
 
 namespace Wellcome.Dds.AssetDomain.Dlcs
 {

@@ -251,7 +251,9 @@ fault and null-and-log is the right response.
 ### What reads `Source`
 
 `DdsIdentity.Source` is `sierra` or `calm`. It is stored, shown on the dashboard (the identity
-pages, bulk analyse and the statistics by source), and nothing branches on it.
+pages, bulk analyse and the statistics by source), and nothing that is built or served depends on
+it. One thing reads it to report on it: the identity cross-check (`IdentityCrossCheck`) says
+whether the work the registry led to carries an identifier from the kind of system `Source` names.
 
 Until December 2026 eight places did, and none of them asked what the name says. In practice
 `Source == Sierra` meant "this is a b number", standing in for three different properties. Each
@@ -276,24 +278,39 @@ normalised.
 
 Two things follow:
 
-- The registry must not *replace* `Source` with the public work's source system. If "which system
+- The registry must not *replace* `Source` with the public work's source system. The two differ:
+  `b18304175` is `sierra`, though its public work is an archive record. If "which system
   the public record came from" is ever wanted, it is a new field next to `CatalogueId`, read from
   the public work's original registry row.
 - For a stored identity the generator comes from the workflow message, whatever form the
-  identifier has. A b number that arrived from Archivematica is read as Archivematica METS. No
-  such item exists today (in the production table on 10 December 2026 every b number was `goobi`
-  and everything else `archivematica`), but RFC 091 allows it, and this is the behaviour it needs.
+  identifier has, and `MetsRepository` goes by the generator. No stored identity has a generator
+  that disagrees with the form of its identifier (in the production table on 10 December 2026
+  every b number was `goobi` and everything else `archivematica`), but nothing prevents one, and
+  RFC 091 allows born-digital material keyed on a b number. For such an item `MetsRepository` now
+  takes the Archivematica branch. That is necessary and not sufficient: the storage map (below)
+  still goes by the form of the identifier, so the item's METS would not be found.
 
-This does not make the DDS ready for an item keyed on a Folio instance HRID. Other places still
-decide on the *form* of the identifier, by asking whether it is a b number, and each has to learn
-the HRID form when the parser does:
+This does not make the DDS ready for an item keyed on a Folio instance HRID, or for a b number
+from Archivematica. Other places still decide on the *form* of the identifier, by asking whether
+it is a b number, and each has to learn better when the parser does.
+
+Places that stop such an item being built or served:
 
 | Where | What it decides |
 | --- | --- |
 | `ParsingIdentityService.Parse` | Only a b number is split into volume and issue parts, and only a b number gets `Generator == Goobi`. `in00012345_0001` parses today as a born-digital package `in00012345/0001`. |
 | `ParsingIdentityService.NormalisesCase` | Only a b number is treated as case-normalised. |
-| `WellcomeBagAwareArchiveStorageMap.FromJObject` | Only for a b number are file paths stored with the identifier replaced by `#`, but `ArchiveStorageServiceWorkStore.GetAwsKey` always makes that replacement before looking a path up. A Goobi package named `in00012345` cannot find its own METS file. |
-| `PresentationController.RequiredRedirect` | Redirects are worked out differently for a b number. |
+| `WellcomeBagAwareArchiveStorageMap.FromJObject` | A b number means a Goobi bag: file paths are stored with the identifier replaced by `#`, and the root METS is `{identifier}.xml`. Anything else means an Archivematica bag: paths as they are, root METS found as `METS.{guid}.xml`. `ArchiveStorageServiceWorkStore.GetAwsKey` always makes the `#` replacement before looking a path up. So a Goobi package named `in00012345` cannot find its METS file, and nor can an Archivematica package named for a b number. |
+| `PresentationController.RequiredRedirect` | Normalising a request to its canonical form is worked out differently for a b number. |
+| `WorkExtensions.GetDigitisedBNumbers`, used by `PresentationController.ManifestBNumber` | Reads a b number out of a work's IIIF location, to redirect an archive reference to its Manifest. A location ending `/presentation/in00012345` gives nothing; today the fallback is the work's `sierra-system-number`, which a Folio work will not have. |
+
+Places where such an item is only overlooked:
+
+| Where | What it decides |
+| --- | --- |
+| `WorkflowProcessorService.PopulateJobs` | Lines that are not b numbers are skipped when jobs are made from a list. |
+| `DdsContext.AutoComplete` | Something that looks like a b number searches package identifiers; anything else searches labels. |
+| Dashboard `_IdentifierSet.cshtml` | Links to the Manifestation and Identity pages are shown only for a b number. |
 
 ### For the redirect contract
 
@@ -329,7 +346,7 @@ Per field of `DdsIdentity`:
 | `PackageIdentifier` and its casing | The workflow message (generator) | Nothing. The registry lowercases; the generator's casing stays ours. |
 | `Generator` | Message `origin` on the write path; parsed shape otherwise | Nothing directly. Indirectly, the public work's source system tells you Goobi vs Archivematica is *not* inferable from the catalogue (an Axiell-catalogued item can be either). |
 | `StorageSpace` | Storage service probe (`ValidateStorageSpace`) | Nothing. The registry does not know spaces. Keep probing. |
-| `Source` | Nothing; always unvalidated | **Validated, not supplied.** It must keep meaning "the system that issued the package identifier" because every reader uses it as a proxy for "is a b number" (write path, step 3). The registry confirms the matching row exists. "The system the public record came from" would be a new field. |
+| `Source` | Nothing; always unvalidated | **Validated, not supplied.** It must keep meaning "the system that issued the package identifier": that is what the identity cross-check tests it against, and it is not the same as the system the public record came from. The registry confirms the matching row exists. "The system the public record came from" would be a new field. |
 | `CatalogueId` | Catalogue search by identifier, with heuristics for multiple matches | **Yes.** `mets` row → canonical id → catalogue redirect → public work. One lookup and one redirect, no search heuristics. The search stays as fallback for pipeline lag. |
 | Volume and issue identity | METS enumeration (`RegisterAuthoritativeChild`) | Nothing, by design (RFC 085, "Sub-package identity"). |
 
@@ -398,7 +415,8 @@ they exist at all" on the page.
 
 - **Keys and throttles.** Staging is covered by iiif-builder-infrastructure #84 (stage host only).
   Production needs a key, on the internal plan, before anything but the dashboard uses the client.
-- **`Source` readers branched on the wrong thing.** Eight call sites tested `Source == Sierra` to
+- **`Source` readers branched on the wrong thing.** Eight call sites tested `Source` (six
+  `== Sierra`, one `!= Sierra`, one `== Calm`) to
   mean Goobi structure, path-safety or case handling. Each now asks its real question (see
   [What reads `Source`](#what-reads-source), which also lists the places that still decide on
   whether an identifier is a b number). Not a registry concern, but found while settling what
