@@ -536,9 +536,18 @@ Each log line starts `Identity cross-check` followed by the outcome:
 borne out; everything else is a warning. A comparison that was not made is `Skipped`, logged at
 debug: the Identifiers API has no key, or the service was stopping.
 
-The setting takes `Off` or `Shadow`, in any case. Any other value, an empty string included, stops
-every application that reads `Dds` options from starting, so an environment variable for it must be
-left unset and not defaulted to empty.
+The setting takes `Off` or `Shadow`, in any case. Only the workflow processor uses it, so only the
+workflow processor should be given it. The server, the dashboard and the two processors each check
+the value when they start, and do not start with anything else: an empty string and a misspelling
+cannot be bound, and a number that is neither 0 nor 1 binds but is refused. So an environment
+variable for it must be left unset and not defaulted to empty. (Without the check at start, a bad
+value would stop only the workflow processor; a web application would start, pass its health
+check, and fail every request.) `0` and `1` are accepted as `Off` and `Shadow`.
+
+`SearchOnlyNoRegistryRow` cannot tell a bag the catalogue pipeline has not reached yet from one it
+will never mint, which is what a fault with the first HRID packages would look like. The level of
+the line will not show that. Counting the outcome over time will: lag clears on the next run for
+the package, and a fault does not.
 
 Still to decide before it is turned on: whether bulk jobs should make the comparison. It adds two
 requests to each job, and up to 20 seconds when the registry and the catalogue are slow; a large

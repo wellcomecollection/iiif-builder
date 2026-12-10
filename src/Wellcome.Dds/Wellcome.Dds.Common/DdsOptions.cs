@@ -81,11 +81,24 @@
         /// section to carry a key; without one the comparison is skipped. Not turned on anywhere
         /// yet: see docs/identifiers-api-and-dds-identity.md, step 3.
         ///
-        /// The value must be "Off" or "Shadow" (in any case), or absent. Anything else, an empty
-        /// string included, stops every application that reads these options from starting. So an
-        /// environment variable for it must not default to empty: leave it unset.
+        /// The value must be "Off" or "Shadow" (in any case), or absent. Each application checks this
+        /// when it starts (see <see cref="HasKnownIdentifiersApiMode"/>) and does not start with
+        /// anything else, an empty string included. So an environment variable for it must not
+        /// default to empty: leave it unset. Only the workflow processor uses the setting.
         /// </summary>
         public IdentifiersApiMode IdentifiersApiMode { get; set; } = IdentifiersApiMode.Off;
+
+        public const string UnknownIdentifiersApiModeMessage =
+            "Dds:IdentifiersApiMode must be Off or Shadow, or not set at all";
+
+        /// <summary>
+        /// A number binds to an enum whether or not it is one of its values ("2" would be neither Off
+        /// nor Shadow), so being bound is not enough.
+        /// </summary>
+        public static bool HasKnownIdentifiersApiMode(DdsOptions options)
+        {
+            return System.Enum.IsDefined(options.IdentifiersApiMode);
+        }
         public string? DashboardPushBornDigitalQueue { get; set; }
         public string? DashboardPushDigitisedQueue { get; set; }
         

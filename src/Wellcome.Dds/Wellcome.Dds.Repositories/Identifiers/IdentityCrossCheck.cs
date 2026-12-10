@@ -41,6 +41,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
         private readonly ICatalogue catalogue;
         private readonly ILogger<IdentityCrossCheck> logger;
 
+        public const int MaxErrorLength = 300;
         public const string CancelledMessage = "cancelled before it finished";
         public const string NotEnabledMessage = "the Identifiers API is not enabled";
 
@@ -69,7 +70,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
             {
                 // The service is stopping. That is not a failure of either route, so it is not counted as one.
                 result.Outcome = IdentityCrossCheckOutcome.Skipped;
-                result.Error = CancelledMessage;
+                result.SkipReason = CancelledMessage;
             }
             catch (TimeoutException)
             {
@@ -80,7 +81,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
             {
                 // A comparison must never get in the way of whatever asked for it.
                 result.Outcome = IdentityCrossCheckOutcome.Error;
-                result.Error = ex.Message;
+                result.Error = Shortened(ex.Message);
             }
             try
             {
@@ -98,6 +99,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
             if (!identifiersApi.IsEnabled)
             {
                 result.Outcome = IdentityCrossCheckOutcome.Skipped;
+                result.SkipReason = NotEnabledMessage;
                 return;
             }
 
@@ -159,6 +161,16 @@ namespace Wellcome.Dds.Repositories.Identifiers
             }
         }
 
+        /// <summary>
+        /// The Identifiers API client puts the whole body of a failed response in its exception, and a
+        /// gateway's error page is long. The client has logged it in full already.
+        /// </summary>
+        private static string Shortened(string message)
+        {
+            var oneLine = message.ReplaceLineEndings(" ");
+            return oneLine.Length <= MaxErrorLength ? oneLine : oneLine.Substring(0, MaxErrorLength) + "...";
+        }
+
         private static bool? SourceIsBorneOut(string? source, IdentityCrossCheckResult result)
         {
             switch (source)
@@ -177,7 +189,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
             if (result.Outcome == IdentityCrossCheckOutcome.Skipped)
             {
                 logger.LogDebug("Identity cross-check {Outcome} for {PackageIdentifier}: {Reason}",
-                    result.Outcome, result.PackageIdentifier.LogSafe(), result.Error ?? NotEnabledMessage);
+                    result.Outcome, result.PackageIdentifier.LogSafe(), result.SkipReason);
                 return;
             }
 

@@ -229,7 +229,77 @@ public class IdentityCrossCheckTests
 
         // Assert
         result.Outcome.Should().Be(IdentityCrossCheckOutcome.Skipped);
-        result.Error.Should().Be(IdentityCrossCheck.CancelledMessage);
+        result.SkipReason.Should().Be(IdentityCrossCheck.CancelledMessage);
+        result.Error.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_Cancellation_That_Is_Not_The_Service_Stopping_Is_An_Error()
+    {
+        // Arrange - a request that was cancelled for some reason of its own
+        A.CallTo(() => identifiersApi.GetSiblingsBySourceIdentifier(A<string>._, A<string>._, A<string>._))
+            .ThrowsAsync(new TaskCanceledException("the request was cancelled"));
+
+        // Act
+        var result = await sut.Check(Digitised(), PublicWorkId);
+
+        // Assert
+        result.Outcome.Should().Be(IdentityCrossCheckOutcome.Error);
+        result.SkipReason.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_Long_Error_From_The_Registry_Is_Cut_Short_And_Kept_To_One_Line()
+    {
+        // Arrange - as when a gateway answers with a page of HTML
+        var page = "<html>\r\n" + new string('x', 5000) + "</html>";
+        A.CallTo(() => identifiersApi.GetSiblingsBySourceIdentifier(A<string>._, A<string>._, A<string>._))
+            .ThrowsAsync(new System.InvalidOperationException(page));
+
+        // Act
+        var result = await sut.Check(Digitised(), PublicWorkId);
+
+        // Assert
+        result.Outcome.Should().Be(IdentityCrossCheckOutcome.Error);
+        result.Error.Length.Should().BeLessThan(IdentityCrossCheck.MaxErrorLength + 10);
+        result.Error.Should().NotContain("\n").And.NotContain("\r");
+    }
+
+    [Fact]
+    public async Task Agreement_Is_A_Warning_When_The_Stored_Source_Is_Not_Borne_Out()
+    {
+        // Arrange - a b number whose work has nothing from a library system
+        var logger = A.Fake<ILogger<IdentityCrossCheck>>();
+        A.CallTo(() => logger.IsEnabled(A<LogLevel>._)).Returns(true);
+        RegistryHasMetsRow("b30074976");
+        CatalogueRedirectsMetsWorkTo(PublicWorkId, "calm-record-id");
+
+        // Act
+        var result = await new IdentityCrossCheck(identifiersApi, catalogue, logger).Check(Digitised(), PublicWorkId);
+
+        // Assert
+        result.Outcome.Should().Be(IdentityCrossCheckOutcome.Agree);
+        result.SourceBorneOut.Should().BeFalse();
+        A.CallTo(logger).Where(call => call.Method.Name == "Log" && call.GetArgument<LogLevel>(0) == LogLevel.Warning)
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task A_Skipped_Check_Is_Logged_For_Debugging_Only()
+    {
+        // Arrange
+        var logger = A.Fake<ILogger<IdentityCrossCheck>>();
+        A.CallTo(() => logger.IsEnabled(A<LogLevel>._)).Returns(true);
+        A.CallTo(() => identifiersApi.IsEnabled).Returns(false);
+
+        // Act
+        var result = await new IdentityCrossCheck(identifiersApi, catalogue, logger).Check(Digitised(), PublicWorkId);
+
+        // Assert
+        result.SkipReason.Should().Be(IdentityCrossCheck.NotEnabledMessage);
+        A.CallTo(logger).Where(call => call.Method.Name == "Log" && call.GetArgument<LogLevel>(0) == LogLevel.Debug)
+            .MustHaveHappenedOnceExactly();
+        A.CallTo(logger).Where(call => call.Method.Name == "Log").MustHaveHappenedOnceExactly();
     }
 
     [Fact]

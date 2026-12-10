@@ -82,6 +82,11 @@ namespace Wellcome.Dds.Dashboard
             
             services.Configure<DlcsOptions>(dlcsSection);
             services.Configure<DdsOptions>(Configuration.GetSection("Dds"));
+            // A value that cannot be bound, or is not one of the known ones, stops the application here
+            // and not at the first request that reads the options.
+            services.AddOptions<DdsOptions>()
+                .Validate(DdsOptions.HasKnownIdentifiersApiMode, DdsOptions.UnknownIdentifiersApiModeMessage)
+                .ValidateOnStart();
             services.Configure<StorageOptions>(Configuration.GetSection("Storage"));
             services.Configure<DashOptions>(Configuration.GetSection("Dash"));
             services.Configure<BuildInfo>(Configuration.GetSection("Build"));

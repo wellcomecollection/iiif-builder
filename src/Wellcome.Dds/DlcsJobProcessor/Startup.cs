@@ -46,6 +46,11 @@ namespace DlcsJobProcessor
             
             services.Configure<JobProcessorOptions>(Configuration.GetSection("JobProcessor"));
             services.Configure<DdsOptions>(Configuration.GetSection("Dds"));
+            // A value that cannot be bound, or is not one of the known ones, stops the application here
+            // and not at the first request that reads the options.
+            services.AddOptions<DdsOptions>()
+                .Validate(DdsOptions.HasKnownIdentifiersApiMode, DdsOptions.UnknownIdentifiersApiModeMessage)
+                .ValidateOnStart();
             services.Configure<DlcsOptions>(Configuration.GetSection("Dlcs"));
             services.Configure<StorageOptions>(Configuration.GetSection("Storage"));
             services.Configure<BinaryObjectCacheOptionsByType>(Configuration.GetSection("BinaryObjectCache"));

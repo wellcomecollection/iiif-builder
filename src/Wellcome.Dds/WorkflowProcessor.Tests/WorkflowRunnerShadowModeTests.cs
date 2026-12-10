@@ -190,7 +190,8 @@ namespace WorkflowProcessor.Tests
         [Fact]
         public async Task Shadow_Mode_Does_Not_Cross_Check_A_Job_That_Did_Not_Ask_The_Catalogue()
         {
-            // Arrange - a job that only rebuilds text: no work was looked for, so there is nothing to compare
+            // Arrange - a job that only rebuilds text: no work was looked for, so there is nothing to compare.
+            // (The text step itself fails here, for want of a text builder; that comes after the check.)
             var job = Job(new RunnerOptions { RebuildTextCaches = true });
 
             // Act
