@@ -19,6 +19,7 @@ using Wellcome.Dds.AssetDomain.Mets;
 using Wellcome.Dds.AssetDomain.Workflow;
 using Wellcome.Dds.Catalogue;
 using Wellcome.Dds.Common;
+using Wellcome.Dds.Identifiers;
 using Wellcome.Dds.IIIFBuilding;
 using Wellcome.Dds.Repositories.Presentation.SpecialState;
 using Wellcome.Dds.Repositories.Pdf;
@@ -46,6 +47,7 @@ namespace WorkflowProcessor
         private readonly IMemoryCache memoryCache;
         private readonly IIdentityService identityService;
         private readonly IPdfThumbnailService pdfThumbnailService;
+        private readonly IIdentityCrossCheck identityCrossCheck;
 
         public WorkflowRunner(
             IIngestJobRegistry ingestJobRegistry, 
@@ -61,7 +63,8 @@ namespace WorkflowProcessor
             ICacheInvalidationPathPublisher cacheInvalidationPathPublisher,
             IMemoryCache memoryCache,
             IIdentityService identityService,
-            IPdfThumbnailService pdfThumbnailService)
+            IPdfThumbnailService pdfThumbnailService,
+            IIdentityCrossCheck identityCrossCheck)
         {
             this.ingestJobRegistry = ingestJobRegistry;
             this.logger = logger;
@@ -77,6 +80,7 @@ namespace WorkflowProcessor
             this.memoryCache = memoryCache;
             this.identityService = identityService;
             this.pdfThumbnailService = pdfThumbnailService;
+            this.identityCrossCheck = identityCrossCheck;
         }
 
         public async Task ProcessJob(WorkflowJob job, CancellationToken cancellationToken = default)
@@ -98,6 +102,8 @@ namespace WorkflowProcessor
             
             Work work = null;
             bool logMissingWork = false;
+            bool askedCatalogueForWork = false;
+            IdentityCrossCheckResult crossCheckResult = null;
             try
             {
                 if (jobOptions.RegisterImages)
@@ -143,6 +149,8 @@ namespace WorkflowProcessor
                 {
                     // The catalogue knows the work by its package identifier, not by volume/issue ids
                     work = await catalogue.GetWorkByOtherIdentifier(ddsIdentifier.PackageIdentifier);
+                    askedCatalogueForWork = true;
+                    crossCheckResult = CrossCheckWithRegistry(ddsIdentifier, work);
                     if (work != null)
                     {
                         logger.LogInformation("JQ {identifier} RefreshFlatManifestations", ddsIdentifier);
@@ -156,7 +164,16 @@ namespace WorkflowProcessor
 
                 if (jobOptions.RebuildIIIF)
                 {
-                    work ??= await catalogue.GetWorkByOtherIdentifier(ddsIdentifier.PackageIdentifier);
+                    if (!askedCatalogueForWork)
+                    {
+                        work = await catalogue.GetWorkByOtherIdentifier(ddsIdentifier.PackageIdentifier);
+                        crossCheckResult = CrossCheckWithRegistry(ddsIdentifier, work);
+                    }
+                    else
+                    {
+                        // as before: ask again if the first answer was no work
+                        work ??= await catalogue.GetWorkByOtherIdentifier(ddsIdentifier.PackageIdentifier);
+                    }
                     if (work != null)
                     {
                         logger.LogInformation("JQ {identifier} RebuildIIIF", ddsIdentifier);
@@ -221,6 +238,8 @@ namespace WorkflowProcessor
             }
             finally
             {
+                // After everything else that can set the job's error, so that a real error is never lost.
+                RecordCrossCheck(job, crossCheckResult);
                 if (memoryCache is MemoryCache {Count: > 0} cache)
                 {
                     logger.LogInformation("Compacting memory cache with {MemoryCount} items after processing {JobId}",
@@ -229,6 +248,37 @@ namespace WorkflowProcessor
                     cache.Compact(100);
                 }
             }
+        }
+
+        /// <summary>
+        /// Dds:IdentifiersApiMode = Shadow. Ask the catalogue's identifier registry which work the
+        /// package belongs to and compare with the work the catalogue search has just given.
+        /// The check logs its result and never throws; nothing that is built depends on it.
+        /// </summary>
+        private IdentityCrossCheckResult CrossCheckWithRegistry(DdsIdentity ddsIdentifier, Work searchWork)
+        {
+            if (ddsOptions.IdentifiersApiMode != IdentifiersApiMode.Shadow)
+            {
+                return null;
+            }
+            return identityCrossCheck.Check(ddsIdentifier, searchWork?.Id);
+        }
+
+        /// <summary>
+        /// Anything other than agreement is put on the job, where it can be seen and counted in the
+        /// dashboard and outlives the logs. The message is the same for every job with that outcome,
+        /// so the dashboard's matching-errors count groups them; the ids are in the log line and on
+        /// the dashboard's identifier resolve page. A job that already has an error keeps it, with
+        /// this added.
+        /// </summary>
+        private static void RecordCrossCheck(WorkflowJob job, IdentityCrossCheckResult result)
+        {
+            var message = result?.GetJobMessage();
+            if (message == null)
+            {
+                return;
+            }
+            job.Error = job.Error.HasText() ? $"{job.Error} | {message}" : message;
         }
 
         private async Task EnsurePdfThumbnails(DdsIdentity ddsIdentifier, CancellationToken cancellationToken)

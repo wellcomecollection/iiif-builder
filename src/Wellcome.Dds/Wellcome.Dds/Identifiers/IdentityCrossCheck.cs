@@ -57,6 +57,39 @@ namespace Wellcome.Dds.Identifiers
         public bool? SourceBorneOut { get; set; }
 
         public string? Error { get; set; }
+
+        /// <summary>
+        /// What to say on a workflow job about this result: nothing when the routes agree and the
+        /// source is borne out, or when no comparison was made. Deliberately carries no ids, so that
+        /// every job with the same outcome has the same message and they can be counted together.
+        /// </summary>
+        public string? GetJobMessage()
+        {
+            const string prefix = "Identity cross-check: ";
+            switch (Outcome)
+            {
+                case IdentityCrossCheckOutcome.Skipped:
+                    return null;
+                case IdentityCrossCheckOutcome.Agree:
+                    return SourceBorneOut == false
+                        ? prefix + "Agree, but the work's identifiers do not bear out the stored source"
+                        : null;
+                case IdentityCrossCheckOutcome.Disagree:
+                    return prefix + "Disagree: the registry and the catalogue search give different works";
+                case IdentityCrossCheckOutcome.RegistryOnly:
+                    return prefix + "RegistryOnly: the registry leads to a work but the catalogue search gave none";
+                case IdentityCrossCheckOutcome.SearchOnlyNoRegistryRow:
+                    return prefix + "SearchOnlyNoRegistryRow: the registry has no mets row for the package";
+                case IdentityCrossCheckOutcome.SearchOnlyNoWorkAtCanonicalId:
+                    return prefix + "SearchOnlyNoWorkAtCanonicalId: the catalogue has no work at the registry's canonical id";
+                case IdentityCrossCheckOutcome.Neither:
+                    return prefix + "Neither: no work by the registry or by the catalogue search";
+                case IdentityCrossCheckOutcome.Error:
+                    return prefix + "Error: the registry or the catalogue could not be asked";
+                default:
+                    return prefix + Outcome;
+            }
+        }
     }
 
     public interface IIdentityCrossCheck
@@ -64,7 +97,7 @@ namespace Wellcome.Dds.Identifiers
         /// <summary>
         /// Compare and log. Never throws, and changes nothing: the identity passed in is only read.
         /// </summary>
-        /// <param name="identity">A package-level identity that has just taken the write path</param>
+        /// <param name="identity">The identity of the package a workflow job is for</param>
         /// <param name="searchWorkId">The work id the catalogue search gave on this pass, or null</param>
         IdentityCrossCheckResult Check(DdsIdentity identity, string? searchWorkId);
     }

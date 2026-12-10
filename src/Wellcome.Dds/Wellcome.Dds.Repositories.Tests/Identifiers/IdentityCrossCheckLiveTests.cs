@@ -13,8 +13,8 @@ using Xunit.Abstractions;
 namespace Wellcome.Dds.Repositories.Tests.Identifiers;
 
 /// <summary>
-/// Runs the cross-check against the real Identifiers API and catalogue API, as the identity write
-/// path does in shadow mode. Excluded from CI by the Category filter; set the IDENTIFIERS_API_KEY
+/// Runs the cross-check against the real Identifiers API and catalogue API, as the workflow
+/// runner does in shadow mode. Excluded from CI by the Category filter; set the IDENTIFIERS_API_KEY
 /// environment variable to run locally.
 /// </summary>
 [Trait("Category", "Manual")]
@@ -55,7 +55,7 @@ public class IdentityCrossCheckLiveTests
     {
         if (!hasKey) return;
 
-        // Arrange - as the write path does
+        // Arrange - as the workflow runner does
         var identity = ParsingIdentityService.Parse(package);
         var bySearch = catalogue.GetWorkByOtherIdentifier(identity.PackageIdentifier).Result;
 

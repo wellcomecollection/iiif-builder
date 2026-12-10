@@ -10,6 +10,7 @@ using Wellcome.Dds.AssetDomain.Dlcs.Ingest;
 using Wellcome.Dds.AssetDomain.Workflow;
 using Wellcome.Dds.Catalogue;
 using Wellcome.Dds.Common;
+using Wellcome.Dds.Identifiers;
 using Wellcome.Dds.Repositories.Pdf;
 using Xunit;
 
@@ -50,7 +51,8 @@ namespace WorkflowProcessor.Tests
                 A.Fake<ICacheInvalidationPathPublisher>(), 
                 null,
                 identityService,
-                A.Fake<IPdfThumbnailService>());
+                A.Fake<IPdfThumbnailService>(),
+                A.Fake<IIdentityCrossCheck>());
         }
         
         [Fact]

@@ -499,12 +499,20 @@ workflow message takes the write path in `PersistedIdentityService`:
    did not (pipeline lag), and set `SourceValidated`.
 
 **Shadow mode is built; write mode is not.** `Dds:IdentifiersApiMode` is `Off` (the default) or
-`Shadow`. In `Shadow`, `PersistedIdentityService` hands the package identity and the work id the
-search gave on this pass to `IIdentityCrossCheck` (`IdentityCrossCheck` in
-`Wellcome.Dds.Repositories/Identifiers`), which makes the two calls in step 1, compares, and logs
-one line. It cannot change the identity and never throws. It does not use the navigator, because
-the navigator depends on the identity service. Only the WorkflowProcessor's staging settings turn
-it on.
+`Shadow`. It was built in the workflow runner and not, as first planned above, on the identity
+write path: the runner has the job, so the result can be recorded on it. In `Shadow`,
+`WorkflowRunner` hands the package identity and the work the search has just given to
+`IIdentityCrossCheck` (`IdentityCrossCheck` in `Wellcome.Dds.Repositories/Identifiers`), which makes
+the two calls in step 1, compares, and logs one line. It never throws and nothing that is built
+depends on it. Only the WorkflowProcessor's staging settings turn it on. Jobs run from the
+dashboard are checked too, so one item can be checked on demand.
+
+Anything other than agreement is also put on the workflow job as its error, so it shows in the
+dashboard's list of errors, is counted with the other jobs that have the same outcome, and is kept
+after the logs have gone. The message has no ids in it, so that it is the same for every job with
+that outcome; the ids are in the log line and on `/dash/Identifiers/Resolve/{id}`. A job that
+already has an error keeps it, with the cross-check message added after ` | `. The job is still
+finished: a disagreement is not a failure to build.
 
 Each line starts `Identity cross-check` followed by the outcome, so the lines can be found and
 counted in the logs:
@@ -524,8 +532,8 @@ matching kind of system: `sierra-system-number`, `folio-instance` or `folio-inst
 `sierra`; `calm-record-id` or `axiell-guid` for `calm`. (Archive works already carry `axiell-guid`
 and no `calm-record-id`.)
 
-The logs are kept for seven days, so the lines have to be looked at weekly, or counted and noted
-somewhere that lasts.
+The logs are kept for seven days, so agreements can only be counted for the last week. Everything
+else stays on its job until the job is run again.
 
 Deploy `shadow` to staging. Staging subscribes to the real Goobi and born-digital topics, so it
 processes every new ingest, which is the only traffic that can show anything the probes have not.

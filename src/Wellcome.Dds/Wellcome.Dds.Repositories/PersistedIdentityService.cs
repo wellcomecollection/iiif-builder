@@ -12,7 +12,6 @@ using Utils;
 using Wellcome.Dds.AssetDomainRepositories.Mets;
 using Wellcome.Dds.Catalogue;
 using Wellcome.Dds.Common;
-using Wellcome.Dds.Identifiers;
 
 namespace Wellcome.Dds.Repositories;
 
@@ -22,9 +21,7 @@ public class PersistedIdentityService(
     IServiceScopeFactory scopeFactory,
     StorageServiceClient storageServiceClient,
     ICatalogue catalogue,
-    IOptions<DdsOptions> ddsOptions,
-    // Only registered where the Identifiers API is (AddIdentifiersApi); absent elsewhere.
-    IIdentityCrossCheck? crossCheck = null) : IIdentityService
+    IOptions<DdsOptions> ddsOptions) : IIdentityService
 {
     public DdsIdentity GetIdentity(string s)
     {
@@ -126,12 +123,7 @@ public class PersistedIdentityService(
         dbIdentity.Generator = generator;
         ValidateStorageSpace(dbIdentity);
         ValidateSource(dbIdentity);
-        var searchWorkId = SetCatalogueId(dbIdentity);
-        if (ddsOptions.Value.IdentifiersApiMode == IdentifiersApiMode.Shadow)
-        {
-            // Compares and logs; dbIdentity is not changed by it.
-            crossCheck?.Check(dbIdentity, searchWorkId);
-        }
+        SetCatalogueId(dbIdentity);
         dbIdentity.FromGenerator = true;
         dbIdentity.Updated = DateTime.UtcNow;
 
@@ -141,7 +133,19 @@ public class PersistedIdentityService(
         using (var tx = ctx.Database.BeginTransaction())
         {
             ctx.SaveChanges();
-            rows = UpdateVolumeAndIssueRows(ctx, dbIdentity);
+            rows = ctx.Database.ExecuteSqlInterpolated(
+                $"""
+                 UPDATE identities set 
+                 generator={dbIdentity.Generator}, 
+                 storage_space={dbIdentity.StorageSpace}, 
+                 source={dbIdentity.Source}, 
+                 from_generator={dbIdentity.FromGenerator}, 
+                 source_validated={dbIdentity.SourceValidated}, 
+                 storage_space_validated={dbIdentity.StorageSpaceValidated},
+                 catalogue_id={dbIdentity.CatalogueId},
+                 updated={dbIdentity.Updated} 
+                 WHERE package_identifier={dbIdentity.PackageIdentifier} AND NOT is_package_level_identifier
+                 """);
             tx.Commit();
         }
         logger.LogInformation("Updated {rows} volume and issue rows for {packageIdentifier}",
@@ -295,29 +299,7 @@ public class PersistedIdentityService(
         }
     }
 
-    /// <summary>
-    /// Give a package's volume and issue rows its authoritative values, in one statement.
-    /// Virtual because it is raw SQL, which the in-memory database used in tests cannot run.
-    /// </summary>
-    protected virtual int UpdateVolumeAndIssueRows(DdsContext ctx, DdsIdentity package)
-    {
-        return ctx.Database.ExecuteSqlInterpolated(
-            $"""
-             UPDATE identities set 
-             generator={package.Generator}, 
-             storage_space={package.StorageSpace}, 
-             source={package.Source}, 
-             from_generator={package.FromGenerator}, 
-             source_validated={package.SourceValidated}, 
-             storage_space_validated={package.StorageSpaceValidated},
-             catalogue_id={package.CatalogueId},
-             updated={package.Updated} 
-             WHERE package_identifier={package.PackageIdentifier} AND NOT is_package_level_identifier
-             """);
-    }
-
-    /// <returns>The work id the catalogue search gave on this pass, or null if it gave none</returns>
-    private string? SetCatalogueId(DdsIdentity identity)
+    private void SetCatalogueId(DdsIdentity identity)
     {
         try
         {
@@ -330,14 +312,12 @@ public class PersistedIdentityService(
                         identity.PackageIdentifier, identity.CatalogueId, work.Id);
                 }
                 identity.CatalogueId = work.Id;
-                return work.Id;
             }
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Unable to set catalogue id for package {packageIdentifier}", identity.PackageIdentifier);
         }
-        return null;
     }
 
     private void ValidateStorageSpace(DdsIdentity identity)

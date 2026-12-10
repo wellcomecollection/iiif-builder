@@ -11,8 +11,8 @@ using Wellcome.Dds.Identifiers;
 namespace Wellcome.Dds.Repositories.Identifiers
 {
     /// <summary>
-    /// See <see cref="IIdentityCrossCheck"/>. Deliberately does not use <see cref="IIdentifierNavigator"/>:
-    /// the navigator depends on IIdentityService, and this is called from inside one.
+    /// See <see cref="IIdentityCrossCheck"/>. A narrower thing than <see cref="IIdentifierNavigator"/>'s
+    /// lookup: it is given the search's answer and does not make the search again.
     ///
     /// Every result is logged in one line beginning "Identity cross-check", so that the lines can be
     /// found and counted by outcome.
@@ -71,8 +71,7 @@ namespace Wellcome.Dds.Repositories.Identifiers
 
             // The registry mints the METS work under "mets" with the package identifier as its value,
             // lower-cased for archive references; the lookup is not case-sensitive.
-            // Synchronous because the identity service is (as its own catalogue call is).
-            var set = identifiersApi.GetSiblingsBySourceIdentifier(SourceSystems.Mets, identity.PackageIdentifier).Result;
+                        var set = identifiersApi.GetSiblingsBySourceIdentifier(SourceSystems.Mets, identity.PackageIdentifier).Result;
             result.RegistryCanonicalId = set?.CanonicalId;
 
             Work? registryWork = null;
