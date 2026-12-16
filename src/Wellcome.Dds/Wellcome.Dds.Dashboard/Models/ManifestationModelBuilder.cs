@@ -116,6 +116,10 @@ namespace Wellcome.Dds.Dashboard.Models
                         grandparent = null;
                     }
 
+                    var liveIdentifier = parent != null && AVPackage.IsPublishedAsOneManifest(parent)
+                        ? identityService.GetIdentity(identifier.PackageIdentifier)
+                        : identifier;
+
                     var namedQueryManifestUri = string.Format(
                         dlcsOptions.SkeletonNamedQueryTemplate!, 
                         dlcsOptions.CustomerDefaultSpace, 
@@ -126,6 +130,7 @@ namespace Wellcome.Dds.Dashboard.Models
                         DefaultSpace = digitalObjectRepository.DefaultSpace,
                         Url = url,
                         DdsIdentifier = identifier,
+                        LiveIdentifier = liveIdentifier,
                         DigitisedManifestation = dgManifestation,
                         Parent = parent,
                         GrandParent = grandparent,
@@ -133,7 +138,7 @@ namespace Wellcome.Dds.Dashboard.Models
                         DlcsOptions = dlcsOptions,
                         DlcsSkeletonManifest = namedQueryManifestUri,
                         Work = work,
-                        ManifestUrl = uriPatterns.Manifest(identifier.Value)
+                        ManifestUrl = uriPatterns.Manifest(liveIdentifier.Value)
                     };
                     if (work != null)
                     {

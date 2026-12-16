@@ -71,6 +71,18 @@
     <Content Include="FileSystemMetsFixtures\b17523552.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="FileSystemMetsFixtures\b30777537.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="FileSystemMetsFixtures\b30777537_0001.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="FileSystemMetsFixtures\b30777537_0002.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="FileSystemMetsFixtures\b30777537_0003.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="FileSystemMetsFixtures\MSTEST9999\*.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

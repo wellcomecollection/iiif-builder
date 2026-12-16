@@ -260,13 +260,13 @@
                 <li class="list-group-item">
                     <ul class="list-unstyled">
                         <li><a href="@Model.ManifestUrl">Live IIIF Manifest</a></li>
-                        <li>@Html.ActionLink("Live IIIF 3 in UV", "UV", "Dash", new {id = Model.DdsIdentifier.PathElementSafe, version=3}, new {target="_blank"}) </li>
-                        <li>@Html.ActionLink("Live IIIF 2/3 in Mirador", "Mirador", "Dash", new {id = Model.DdsIdentifier.PathElementSafe}, new {target="_blank"}) </li>
+                        <li>@Html.ActionLink("Live IIIF 3 in UV", "UV", "Dash", new {id = Model.LiveIdentifier.PathElementSafe, version=3}, new {target="_blank"}) </li>
+                        <li>@Html.ActionLink("Live IIIF 2/3 in Mirador", "Mirador", "Dash", new {id = Model.LiveIdentifier.PathElementSafe}, new {target="_blank"}) </li>
                         @if (Model.DdsIdentifier.StorageSpace != StorageSpace.BornDigital)
                         {
-                            <li>@Html.ActionLink("Live IIIF 2 in UV", "UV", "Dash", new {id = Model.DdsIdentifier.PathElementSafe, version=2}, new {target="_blank"}) </li>
+                            <li>@Html.ActionLink("Live IIIF 2 in UV", "UV", "Dash", new {id = Model.LiveIdentifier.PathElementSafe, version=2}, new {target="_blank"}) </li>
                         }
-                        <li>@Html.ActionLink("IIIF Validator", "Validator", "Dash", new {id = Model.DdsIdentifier.PathElementSafe}, new {target="_blank"}) </li>
+                        <li>@Html.ActionLink("IIIF Validator", "Validator", "Dash", new {id = Model.LiveIdentifier.PathElementSafe}, new {target="_blank"}) </li>
                     </ul>
                 </li>
                 <li class="list-group-item">
