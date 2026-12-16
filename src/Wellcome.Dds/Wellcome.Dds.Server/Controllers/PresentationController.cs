@@ -460,8 +460,7 @@ namespace Wellcome.Dds.Server.Controllers
                 {
                     logger.LogDebug("{referenceNumber} has digital location", referenceNumber);
                     var refAsDdsId = identityService.GetIdentity(referenceNumber);
-                    // Should we instead get the work from the Manifestations table at this point?
-                    var manifestIdentifier = ManifestIdentifier(work);
+                    var manifestIdentifier = ManifestIdentifier(work, referenceNumber);
                     if (manifestIdentifier.HasText())
                     {
                         logger.LogDebug("Found Manifest identifier for {referenceNumber}: {manifestIdentifier}", referenceNumber, manifestIdentifier);
@@ -512,13 +511,32 @@ namespace Wellcome.Dds.Server.Controllers
         ///
         /// A born digital item's work carries a b-number too, from its Sierra record, but there is no
         /// Manifest under it: the Manifest is under the archive reference, which is what its digital
-        /// location names, in the casing it has in storage. So take whatever the location names before
-        /// falling back to the first Sierra b-number, which is for a location that names nothing we can read.
+        /// location names, in the casing it has in storage. So when the location names no b-number, take
+        /// what it does name. If a work has more than one location, prefer the one naming what was asked for.
+        ///
+        /// The first Sierra b-number remains the last resort, for a location that names nothing we can read.
         /// </summary>
-        private static string ManifestIdentifier(Work work) =>
+        private static string ManifestIdentifier(Work work, string requested) =>
             work.GetDigitisedBNumbers().FirstOrDefault()
-            ?? work.GetIiifPresentationIdentifiers().FirstOrDefault()
+            ?? PresentationIdentifierFor(work, requested)
             ?? work.GetSierraSystemBNumbers().FirstOrDefault();
+
+        private static string PresentationIdentifierFor(Work work, string requested)
+        {
+            var identifiers = work.GetIiifPresentationIdentifiers().ToList();
+            return identifiers.FirstOrDefault(id => SameReference(id, requested)) ?? identifiers.FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Whether two forms of an archive reference are the same reference, ignoring case and separators:
+        /// ppjle/a/5/3, PPJLE_A_5_3 and the catalogue's PP/JLE/A/5/3 are all PPJLE/A/5/3.
+        /// Only used to choose among one work's own locations.
+        /// </summary>
+        private static bool SameReference(string a, string b) =>
+            string.Equals(ReferenceKey(a), ReferenceKey(b), StringComparison.OrdinalIgnoreCase);
+
+        private static string ReferenceKey(string reference) =>
+            new(reference.Where(char.IsLetterOrDigit).ToArray());
 
         /// <summary> 
         /// IIIF 2 - Handles all archive CALM ref numbers.
@@ -544,7 +562,7 @@ namespace Wellcome.Dds.Server.Controllers
                 }
                 if (work.HasIIIFDigitalLocation())
                 {
-                    var manifestIdentifier = ManifestIdentifier(work);
+                    var manifestIdentifier = ManifestIdentifier(work, referenceNumber);
                     if (!manifestIdentifier.HasText())
                     {
                         return NotFound();

@@ -304,8 +304,10 @@ Places that stop such an item being built or served:
 | `PresentationController.RequiredRedirect` | Normalising a request to its canonical form is worked out differently for a b number. |
 
 The redirect from an archive reference to its Manifest (`PresentationController.ManifestIdentifier`)
-used to be on this list: it read only a b number out of a work's IIIF location. It now takes
-whatever identifier the location names, so a location ending `/presentation/in00012345` is followed.
+used to be on this list: it read only a b number out of a work's IIIF location. It still prefers
+a b number in the location, but when the location names none it takes the identifier the location
+does name, so a location ending `/presentation/in00012345` is followed. The work's first Sierra b number
+is only the last resort, for a location that names nothing readable.
 
 Places where such an item is only overlooked:
 

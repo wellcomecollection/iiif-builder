@@ -54,6 +54,28 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             };
         }
 
+        private static Work WorkWithLocations(params string[] iiifLocations)
+        {
+            var work = WorkWith(iiifLocations[0], "b33743000");
+            var items = new Item[iiifLocations.Length];
+            for (var i = 0; i < iiifLocations.Length; i++)
+            {
+                items[i] = new Item
+                {
+                    Locations = new[]
+                    {
+                        new Location
+                        {
+                            LocationType = new LabelledEntity { Id = "iiif-presentation" },
+                            Url = iiifLocations[i]
+                        }
+                    }
+                };
+            }
+            work.Items = items;
+            return work;
+        }
+
         private static Work WorkWith(string iiifLocation, params string[] sierraBNumbers)
         {
             var identifiers = new Identifier[sierraBNumbers.Length];
@@ -143,6 +165,8 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         [InlineData("https://iiif.wellcomecollection.org/presentation/PPJLE_A_5_3")]
         [InlineData("https://iiif.wellcomecollection.org/presentation/v2/PPJLE/A/5/3")]
         [InlineData("https://iiif.wellcomecollection.org/presentation/PPJLE%2FA%2F5%2F3")]
+        [InlineData("https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3/")]
+        [InlineData("https://iiif.wellcomecollection.org/iiif/PPJLE/A/5/3/manifest")]
         public async Task A_born_digital_location_in_any_of_its_forms_gives_the_Manifest_with_slashes(string iiifLocation)
         {
             GivenABornDigitalItem("ppjle/a/5/3", iiifLocation);
@@ -181,6 +205,45 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             var result = await sut.ArchivesReferenceV2("PP/JLE/A/5/3");
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/3");
+        }
+
+        [Fact]
+        public async Task The_IIIF_2_route_gives_the_Manifest_with_slashes_for_a_location_with_underscores()
+        {
+            GivenABornDigitalItem("ppjle/a/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE_A_5_3");
+
+            var result = await sut.ArchivesReferenceV2("ppjle/a/5/3");
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/3");
+        }
+
+        [Theory]
+        [InlineData("ppjle/a/5/4")]
+        [InlineData("PP/JLE/A/5/4")]
+        [InlineData("PPJLE/a/5/4")]
+        public async Task A_work_with_several_locations_redirects_to_the_one_asked_for(string requested)
+        {
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier(requested)).Returns(WorkWithLocations(
+                "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3",
+                "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/4"));
+
+            var v3 = await sut.ArchivesReference(requested, fromPresentationPath: true);
+            var v2 = await sut.ArchivesReferenceV2(requested);
+
+            v3.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/4");
+            v2.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/4");
+        }
+
+        [Fact]
+        public async Task A_work_with_several_locations_none_of_them_asked_for_redirects_to_the_first()
+        {
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PP/JLE/A/5")).Returns(WorkWithLocations(
+                "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3",
+                "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/4"));
+
+            var result = await sut.ArchivesReference("PP/JLE/A/5", fromPresentationPath: true);
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
         }
 
         [Fact]
