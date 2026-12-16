@@ -149,13 +149,20 @@ namespace Wellcome.Dds.Repositories
                 m => m.PackageIdentifier == identifier && m.Index == index);
         }
 
-        public Manifestation? GetManifestationByAnyIdentifier(string identifier)
+        /// <summary>
+        /// The Manifestation and package identifiers of every Manifestation that has this identifier as its own,
+        /// its work id, or a CALM reference. All the volumes or issues of a work share its work id.
+        /// </summary>
+        public List<ManifestationKey> GetManifestationKeysByAnyIdentifier(string identifier)
         {
-            return Manifestations.FirstOrDefault(mf => 
-                mf.ManifestationIdentifier == identifier ||
-                mf.WorkId == identifier ||
-                mf.CalmRef == identifier ||
-                mf.CalmAltRef == identifier);
+            return Manifestations
+                .Where(mf =>
+                    mf.ManifestationIdentifier == identifier ||
+                    mf.WorkId == identifier ||
+                    mf.CalmRef == identifier ||
+                    mf.CalmAltRef == identifier)
+                .Select(mf => new ManifestationKey(mf.ManifestationIdentifier!, mf.PackageIdentifier!))
+                .ToList();
         }
         
     }

@@ -10,6 +10,7 @@ using Wellcome.Dds.Common;
 using Wellcome.Dds.IIIFBuilding;
 using Wellcome.Dds.Server.Controllers;
 using Xunit;
+using Version = IIIF.Presentation.Version;
 
 #nullable enable
 
@@ -53,6 +54,10 @@ namespace Wellcome.Dds.Server.Tests.Controllers
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
             };
         }
+
+        // What a presentation path falls back to when nothing is stored for the request
+        private Task<IActionResult> FromPresentationPath(string requested, Version? pathVersion = null) =>
+            sut.RedirectFromCatalogue(ParsingIdentityService.Parse(requested), pathVersion);
 
         private static Work WorkWithLocations(params string[] iiifLocations)
         {
@@ -118,7 +123,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         {
             GivenAMergedPrintAndERecord("b30413552");
 
-            var result = await sut.ArchivesReference("b30413552", fromPresentationPath: true);
+            var result = await FromPresentationPath("b30413552");
 
             result.Should().BeOfType<NotFoundResult>();
         }
@@ -128,7 +133,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         {
             GivenAMergedPrintAndERecord("b12705251");
 
-            var result = await sut.ArchivesReference("b12705251", fromPresentationPath: true);
+            var result = await FromPresentationPath("b12705251");
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/b30413552");
         }
@@ -156,7 +161,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         {
             GivenABornDigitalItem(requested, "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
-            var result = await sut.ArchivesReference(requested, fromPresentationPath: true);
+            var result = await FromPresentationPath(requested);
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
         }
@@ -171,7 +176,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         {
             GivenABornDigitalItem("ppjle/a/5/3", iiifLocation);
 
-            var result = await sut.ArchivesReference("ppjle/a/5/3", fromPresentationPath: true);
+            var result = await FromPresentationPath("ppjle/a/5/3");
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
         }
@@ -181,7 +186,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         {
             GivenABornDigitalItem("ppjle/a/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
-            var result = await sut.ArchivesReference("ppjle/a/5/3", fromPresentationPath: true);
+            var result = await FromPresentationPath("ppjle/a/5/3");
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().NotContain("b33743000");
         }
@@ -192,9 +197,23 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             // The presentation path only falls back to here when there is nothing in storage for the request
             GivenABornDigitalItem("PPJLE/A/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
 
-            var result = await sut.ArchivesReference("PPJLE/A/5/3", fromPresentationPath: true);
+            var result = await FromPresentationPath("PPJLE/A/5/3");
 
             result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Theory]
+        [InlineData("PPJLE/A/5/3")]
+        [InlineData("ppjle/a/5/3")]
+        [InlineData("PP/JLE/A/5/3")]
+        public async Task The_archives_route_redirects_any_form_to_the_Manifest_even_the_Manifests_own_identifier(string requested)
+        {
+            // The archives path and the Manifest's path differ, so redirecting cannot loop
+            GivenABornDigitalItem(requested, "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
+
+            var result = await sut.ArchivesReference(requested);
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
         }
 
         [Fact]
@@ -227,7 +246,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
                 "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3",
                 "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/4"));
 
-            var v3 = await sut.ArchivesReference(requested, fromPresentationPath: true);
+            var v3 = await FromPresentationPath(requested);
             var v2 = await sut.ArchivesReferenceV2(requested);
 
             v3.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/4");
@@ -266,7 +285,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
                 "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3",
                 "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/4"));
 
-            var result = await sut.ArchivesReference("PP/JLE/A/5", fromPresentationPath: true);
+            var result = await FromPresentationPath("PP/JLE/A/5");
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/PPJLE/A/5/3");
         }
@@ -277,7 +296,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PPCRI/A/1")).Returns(WorkWith(
                 "https://example.org/somewhere/else", "b16784613"));
 
-            var result = await sut.ArchivesReference("PPCRI/A/1", fromPresentationPath: true);
+            var result = await FromPresentationPath("PPCRI/A/1");
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/b16784613");
         }
@@ -288,7 +307,7 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PPCRI/A/1")).Returns(WorkWith(
                 "https://example.org/somewhere/else"));
 
-            var result = await sut.ArchivesReference("PPCRI/A/1", fromPresentationPath: true);
+            var result = await FromPresentationPath("PPCRI/A/1");
 
             result.Should().BeOfType<NotFoundResult>();
         }

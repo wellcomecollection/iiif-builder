@@ -95,28 +95,66 @@ namespace Wellcome.Dds.Server.Controllers
         }
 
         /// <summary>
-        /// The canonical route for IIIF resources.
-        /// Supports content negotiation.
-        ///
-        /// This is simply a proxy to resources in S3.
+        /// The canonical route for IIIF Manifests and Collections. Supports content negotiation.
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
         [HttpGet("{*id}")] 
-        public async Task<IActionResult> Index(string id)
+        public Task<IActionResult> Index(string id) => ServePresentation(id, pathVersion: null);
+
+        /// <summary>
+        /// Non conneg explicit path for IIIF 2.1
+        /// </summary>
+        [HttpGet("v2/{*id}")]
+        public Task<IActionResult> V2(string id) => ServePresentation(id, Version.V2);
+
+        /// <summary>
+        /// Non conneg explicit path for IIIF 3.0
+        /// </summary>
+        [HttpGet("v3/{*id}")]
+        public Task<IActionResult> V3(string id) => ServePresentation(id, Version.V3);
+
+        /// <summary>
+        /// Serve a stored Manifest or Collection, on the canonical path (pathVersion null) or an explicit
+        /// version path. All three behave the same way, except that a redirect stays on the path it came from:
+        /// - an identifier in another form (casing, a b-number without its check digit) redirects to the
+        ///   stored form;
+        /// - an identifier with nothing stored under it, but that names a Manifest or Collection some other
+        ///   way (a work id, a CALM reference, an archive reference in other casing), redirects to it;
+        /// - anything else is a 404.
+        ///
+        /// On a version path, a request whose exact path is stored is served without looking at the
+        /// identifier at all, as it always has been; only a miss goes further.
+        /// </summary>
+        private async Task<IActionResult> ServePresentation(string id, Version? pathVersion)
         {
-            logger.LogDebug("IIIF Resource request for {id}", id);
-            if (id != null && NonDereferenceableResource.IsMatch(id))
+            logger.LogDebug("IIIF Resource request for {id} on {pathVersion} path", id, pathVersion?.ToString() ?? "canonical");
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound();
+            }
+            if (NonDereferenceableResource.IsMatch(id))
             {
                 // Let the CDN absorb repeat crawls; CDN-only, so a rebuild's invalidation clears it everywhere
                 Response.CdnCacheForDays(30);
                 return NotFound($"Not a dereferenceable resource: {id}");
             }
-            if (id != null && CopyCollection.IsMatch(id))
+
+            // The version to serve: the path's, or else the one asked for, defaulting to IIIF 3
+            var version = pathVersion ??
+                (Request.GetTypedHeaders().Accept.GetIIIFPresentationType(Version.V3) == Version.V2 ? Version.V2 : Version.V3);
+            if (CopyCollection.IsMatch(id))
             {
-                var requestedVersion = Request.GetTypedHeaders().Accept.GetIIIFPresentationType(Version.V3);
-                return await ServeCopyCollection(id, requestedVersion == Version.V2 ? Version.V2 : Version.V3);
+                return await ServeCopyCollection(id, version);
             }
+
+            if (pathVersion != null)
+            {
+                var stored = await ServeFromStorage(id, version);
+                if (stored != null)
+                {
+                    return stored;
+                }
+            }
+
             DdsIdentity ddsId;
             try
             {
@@ -126,80 +164,108 @@ namespace Wellcome.Dds.Server.Controllers
             {
                 return NotFound($"Not a valid identifier: {id}");
             }
-            var redirect = RequiredRedirect(ddsId, id, ManifestTransformer);
+            var redirect = RequiredRedirect(ddsId, id,
+                normalised => linkRewriter.TransformIdentifier(PresentationUri(normalised, pathVersion)));
             if (redirect != null)
             {
                 logger.LogDebug("{id} required redirect to {redirect}", id, redirect);
                 return Redirect(redirect);
             }
-            // Return requested version if headers present, or fallback to known version
-            var iiifVersion = Request.GetTypedHeaders().Accept.GetIIIFPresentationType(Version.V3);
-            if (iiifVersion == Version.V3)
+
+            if (pathVersion == null)
             {
-                if (! await helpers.ExistsInStorage(ddsOptions.PresentationContainer, $"v3/{ddsId}"))
+                var stored = await ServeFromStorage(ddsId.Value, version);
+                if (stored != null)
                 {
-                    logger.LogInformation("{ddsId} does not exist in storage on v3 path", ddsId.ToString());
-                    return await HandleMissingPresentationResource(ddsId);
+                    return stored;
                 }
             }
-            return iiifVersion == Version.V2 ? await V2(ddsId.Value) : await V3(ddsId.Value);
+
+            logger.LogInformation("{ddsId} does not exist in storage for {version}", ddsId.Value, version);
+            return await HandleMissingPresentationResource(ddsId, pathVersion);
         }
 
         /// <summary>
-        /// The JSON is not in storage
+        /// Nothing is stored for this identifier. It may name a Manifest or Collection another way, such as by
+        /// its work id: first ask the DDS's own records, and then the catalogue. A redirect stays on the path
+        /// the request came in on.
         /// </summary>
-        /// <param name="ddsId"></param>
-        /// <returns></returns>
-        private async Task<IActionResult> HandleMissingPresentationResource(DdsIdentity ddsId)
+        private async Task<IActionResult> HandleMissingPresentationResource(DdsIdentity ddsId, Version? pathVersion)
         {
-            var id = ddsId.ToString();
-            // The requested identifier does not exist in storage (e.g., in S3 bucket).
-            // But we might have been asked for a different form of identifier, and we can redirect to the correct form.
-            var alternative = ddsContext.GetManifestationByAnyIdentifier(id);
-            if (alternative != null)
+            var id = ddsId.Value;
+            var target = ManifestationRedirect.TargetFor(id, ddsContext.GetManifestationKeysByAnyIdentifier(id));
+            if (target != null)
             {
-                logger.LogInformation("Found alternative Manifestation for {id}: {altId}", id, alternative.ManifestationIdentifier);
-                if (alternative.ManifestationIdentifier != id)
+                if (target == id)
                 {
-                    // This was requested with an alternative identifier
-                    logger.LogInformation("RedirectPermanent to {altId}", alternative.ManifestationIdentifier);
-                    return RedirectPermanent(uriPatterns.Manifest(alternative.ManifestationIdentifier));
+                    logger.LogInformation("Returning 404: {id} is a known Manifestation with nothing in storage", id);
+                    return NotFound();
                 }
-                
-                logger.LogInformation("Returning 404 as alternative has same id {id}", id);
+                logger.LogInformation("{id} names {target}; RedirectPermanent", id, target);
+                return RedirectPermanent(PresentationUri(target, pathVersion));
+            }
+
+            return await RedirectFromCatalogue(ddsId, pathVersion);
+        }
+
+        /// <summary>
+        /// The last resort for a presentation path with nothing in storage: ask the catalogue for a work with this
+        /// identifier. A work with a IIIF location redirects to the Manifest or Collection it names. An archive
+        /// node without one redirects to its archive Collection: someone has likely hacked back the URL path.
+        /// </summary>
+        [NonAction]
+        public async Task<IActionResult> RedirectFromCatalogue(DdsIdentity ddsId, Version? pathVersion)
+        {
+            var work = await catalogue.GetWorkByOtherIdentifier(ddsId.Value);
+            if (work == null)
+            {
                 return NotFound();
             }
-            
-            // It's not a manifestation, but is it actually a collection?
-            // There won't be JSON for that...
-            return await ArchivesReference(id, true);
+            if (work.HasIIIFDigitalLocation())
+            {
+                var target = ManifestTarget(work, ddsId.Value);
+                if (target == null)
+                {
+                    logger.LogInformation("Has digital location but can't get a Manifest identifier for {id}, return 404", ddsId.Value);
+                    return NotFound();
+                }
+                if (target == ddsId)
+                {
+                    // It is what was asked for, and nothing is stored for it: redirecting would be a loop
+                    logger.LogDebug("{ddsId} is its own Manifest identifier, so return 404", ddsId);
+                    return NotFound();
+                }
+                return Redirect(PresentationUri(target.Value, pathVersion));
+            }
+
+            var archiveCollection = Versioned(uriPatterns.CollectionForAggregation("archives", work.ReferenceNumber), pathVersion);
+            logger.LogDebug("{id} is an archive node without a Manifest, so redirect to {archiveCollection}", ddsId.Value, archiveCollection);
+            return Redirect(archiveCollection);
         }
 
-        private string ManifestTransformer(string s)
+        /// <summary>
+        /// The URI of the Manifest or Collection with this identifier, on the canonical path or a version path.
+        /// </summary>
+        private string PresentationUri(string identifier, Version? pathVersion) =>
+            Versioned(uriPatterns.Manifest(identifier), pathVersion);
+
+        private static string Versioned(string presentationUri, Version? pathVersion) => pathVersion switch
         {
-            var manifest = uriPatterns.Manifest(s);
-            return linkRewriter.TransformIdentifier(manifest);
+            Version.V2 => presentationUri.AsV2(),
+            Version.V3 => presentationUri.AsV3(),
+            _ => presentationUri
+        };
+
+        /// <summary>
+        /// The stored Manifest or Collection, or null if nothing is stored under this identifier.
+        /// </summary>
+        private async Task<IActionResult> ServeFromStorage(string id, Version version)
+        {
+            var path = $"{(version == Version.V2 ? "v2" : "v3")}/{id}";
+            var contentType = version == Version.V2 ? IIIFPresentation.ContentTypes.V2 : IIIFPresentation.ContentTypes.V3;
+            logger.LogDebug("Serving IIIF Content for {path}", path.LogSafe());
+            return await helpers.TryServeIIIFContent(ddsOptions.PresentationContainer, path, contentType, this);
         }
-
-        /// <summary>
-        /// Non conneg explicit path for IIIF 2.1
-        /// </summary>
-        /// <param name="id">The resource identifier</param>
-        /// <returns></returns>
-        [HttpGet("v2/{*id}")]
-        public Task<IActionResult> V2(string id) => id != null && CopyCollection.IsMatch(id)
-            ? ServeCopyCollection(id, Version.V2)
-            : GetIIIFResource($"v2/{id}", IIIFPresentation.ContentTypes.V2);
-
-        /// <summary>
-        /// Non conneg explicit path for IIIF 3.0
-        /// </summary>
-        /// <param name="id">The resource identifier</param>
-        /// <returns></returns>
-        [HttpGet("v3/{*id}")]
-        public Task<IActionResult> V3(string id) => id != null && CopyCollection.IsMatch(id)
-            ? ServeCopyCollection(id, Version.V3)
-            : GetIIIFResource($"v3/{id}", IIIFPresentation.ContentTypes.V3);
 
         /// <summary>
         /// Serve a copy Collection (see <see cref="CopyCollection"/>) by extracting it from its work's stored
@@ -255,12 +321,6 @@ namespace Wellcome.Dds.Server.Controllers
 
             return CollectionContent(result.ToString(Newtonsoft.Json.Formatting.Indented),
                 isV2 ? IIIFPresentation.ContentTypes.V2 : IIIFPresentation.ContentTypes.V3);
-        }
-
-        private async Task<IActionResult> GetIIIFResource(string path, string contentType)
-        {
-            logger.LogDebug("Serving IIIF Content for {path}", path.LogSafe());
-            return await helpers.ServeIIIFContent(ddsOptions.PresentationContainer, path, contentType, this);
         }
 
         private IActionResult CollectionContent(IIIF.Presentation.V3.Collection coll)
@@ -439,7 +499,7 @@ namespace Wellcome.Dds.Server.Controllers
         /// <returns></returns>
         [HttpGet("collections/archives/{*referenceNumber}")]
         [HttpGet("v3/collections/archives/{*referenceNumber}")]
-        public async Task<IActionResult> ArchivesReference(string referenceNumber, bool fromPresentationPath = false)
+        public async Task<IActionResult> ArchivesReference(string referenceNumber)
         {
             logger.LogDebug("Handling potential V3 Archives reference {referenceNumber} on {requestPath}", 
                 referenceNumber, Request.Path);
@@ -458,34 +518,16 @@ namespace Wellcome.Dds.Server.Controllers
                 }
                 if (work.HasIIIFDigitalLocation())
                 {
-                    logger.LogDebug("{referenceNumber} has digital location", referenceNumber);
-                    var refAsDdsId = identityService.GetIdentity(referenceNumber);
-                    var manifestIdentifier = ManifestIdentifier(work, referenceNumber);
-                    if (manifestIdentifier.HasText())
+                    // A different path from this one, so there is no loop even if it is the reference asked for
+                    var target = ManifestTarget(work, referenceNumber);
+                    if (target == null)
                     {
-                        logger.LogDebug("Found Manifest identifier for {referenceNumber}: {manifestIdentifier}", referenceNumber, manifestIdentifier);
-                        var manifestAsDdsId = identityService.GetIdentity(manifestIdentifier);
-                        // There's a slim chance of a circular redirect without checking this;
-                        // don't redirect if what was asked for is already the Manifest's identifier. It shouldn't be! 
-                        if (refAsDdsId != manifestAsDdsId)
-                        {
-                            logger.LogDebug("They are different, so redirecting to {manifestAsDdsId}", manifestAsDdsId);
-                            return Redirect(uriPatterns.Manifest(manifestAsDdsId.Value));
-                        }
-                        logger.LogDebug("{refAsDdsId} and {manifestAsDdsId} are the same so return 404", refAsDdsId, manifestAsDdsId);
+                        logger.LogInformation("Has digital location but can't get a Manifest identifier for {referenceNumber}, return 404", referenceNumber);
                         return NotFound();
                     }
-                    
-                    logger.LogInformation("Has digital location but can't get a Manifest identifier for {referenceNumber}, return 404", referenceNumber);
-                    return NotFound();
+                    return Redirect(uriPatterns.Manifest(target.Value));
                 }
 
-                if (fromPresentationPath)
-                {
-                    var pattern = uriPatterns.CollectionForAggregation("archives", work.ReferenceNumber);
-                    logger.LogDebug("The user has likely hacked back the URL path to get here, so redirect to {pattern}", pattern);
-                    return Redirect(pattern);
-                }
                 logger.LogDebug("Build an archival node (hierarchical container) for {workId}", work.Id);
                 collection = iiifBuilder.BuildArchiveNode(work);
                 
@@ -516,6 +558,24 @@ namespace Wellcome.Dds.Server.Controllers
         ///
         /// The first Sierra b-number remains the last resort, for a location that names nothing we can read.
         /// </summary>
+        private DdsIdentity ManifestTarget(Work work, string requested)
+        {
+            var identifier = ManifestIdentifier(work, requested);
+            if (!identifier.HasText())
+            {
+                return null;
+            }
+            try
+            {
+                return identityService.GetIdentity(identifier);
+            }
+            catch (FormatException)
+            {
+                logger.LogWarning("The IIIF location of work {workId} names {identifier}, which is not a valid identifier", work.Id, identifier);
+                return null;
+            }
+        }
+
         private static string ManifestIdentifier(Work work, string requested) =>
             work.GetDigitisedBNumbers().FirstOrDefault()
             ?? PresentationIdentifierFor(work, requested)
@@ -572,13 +632,8 @@ namespace Wellcome.Dds.Server.Controllers
                 }
                 if (work.HasIIIFDigitalLocation())
                 {
-                    var manifestIdentifier = ManifestIdentifier(work, referenceNumber);
-                    if (!manifestIdentifier.HasText())
-                    {
-                        return NotFound();
-                    }
-                    var manifestAsDdsId = identityService.GetIdentity(manifestIdentifier);
-                    return Redirect(uriPatterns.Manifest(manifestAsDdsId.Value).AsV2());
+                    var target = ManifestTarget(work, referenceNumber);
+                    return target == null ? NotFound() : Redirect(uriPatterns.Manifest(target.Value).AsV2());
                 }
 
                 var v3Coll = iiifBuilder.BuildArchiveNode(work);
@@ -1069,6 +1124,11 @@ namespace Wellcome.Dds.Server.Controllers
         public static string AsV2(this string id)
         {
             return id.Replace("/presentation/", "/presentation/v2/");
+        }
+
+        public static string AsV3(this string id)
+        {
+            return id.Replace("/presentation/", "/presentation/v3/");
         }
     }
 }

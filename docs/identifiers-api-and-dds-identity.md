@@ -319,10 +319,22 @@ Places where such an item is only overlooked:
 
 ### For the redirect contract
 
-`/presentation/{workId}` → `/presentation/{preservationId}` is served today from the Manifestations
-table (`GetManifestationByAnyIdentifier` matches `WorkId`, `CalmRef` and `CalmAltRef`) rather than
-from `DdsIdentity.CatalogueId`. RFC 085 commits the DDS to this redirect for all content and names the
-stored record as the serving authority. The Identifiers API does not serve the redirect, but it makes
+A request for a Manifest or Collection by its work id redirects to it, on the canonical path and on
+both version paths, staying on the path it came in on: `/presentation/{workId}` →
+`/presentation/{preservationId}`, `/presentation/v2/{workId}` → `/presentation/v2/{preservationId}`,
+and the same for `v3/`. A multi-volume work's id goes to the work's Collection, not one of its volumes.
+The same applies to any identifier with nothing stored under it that names a Manifest another way:
+a CALM reference, an archive reference in other casing.
+
+`PresentationController.ServePresentation` serves all three paths. When nothing is stored, it asks
+the Manifestations table first (`GetManifestationKeysByAnyIdentifier` matches the Manifestation
+identifier, `WorkId`, `CalmRef` and `CalmAltRef`; `ManifestationRedirect.TargetFor` chooses), and
+then the catalogue (`RedirectFromCatalogue`, which follows the work's IIIF location). It does not
+read `DdsIdentity.CatalogueId`. The table query has no index on `work_id` or the CALM columns, so
+each request that reaches it scans the table; it runs only for requests that are not in storage.
+
+RFC 085 commits the DDS to this redirect for all content and names the stored record as the serving
+authority. The Identifiers API does not serve the redirect, but it makes
 the stored `CatalogueId` trustworthy, which is what the redirect should eventually read from.
 
 ### After the migration
@@ -589,9 +601,10 @@ will never mint, which is what a fault with the first HRID packages would look l
 the line will not show that. Counting the outcome over time will: lag clears on the next run for
 the package, and a fault does not.
 
-Still to decide before it is turned on: whether bulk jobs should make the comparison. It adds two
-requests to each job, and up to 20 seconds when the registry and the catalogue are slow; a large
-bulk rebuild could meet the API key's throttle, which would show as `Error` lines.
+Bulk jobs make the comparison too (decided 16 December 2026): every job that refreshes or rebuilds
+does. It adds two requests to each job, and up to 20 seconds when the registry and the catalogue are
+slow; a large bulk rebuild could meet the API key's throttle, which would show as `Error` lines and
+nothing worse.
 
 The result also says whether the stored `Source` is "borne out": whether the work the registry led
 to carries an identifier type from the matching kind of system (`sierra-system-number`,
