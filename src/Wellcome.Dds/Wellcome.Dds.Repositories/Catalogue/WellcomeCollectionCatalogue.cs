@@ -139,7 +139,7 @@ namespace Wellcome.Dds.Repositories.Catalogue
             }
             if (identifiers.HasText())
             {
-                args.Add($"identifiers={identifiers}");
+                args.Add($"identifiers={Uri.EscapeDataString(identifiers)}");
             }
             if (includes.Length > 0)
             {

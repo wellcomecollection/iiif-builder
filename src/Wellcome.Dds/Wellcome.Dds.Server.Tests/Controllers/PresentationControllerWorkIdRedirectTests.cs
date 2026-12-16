@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using FakeItEasy;
@@ -34,29 +35,35 @@ namespace Wellcome.Dds.Server.Tests.Controllers
         private readonly HashSet<string> stored = new();
         private readonly ICatalogue catalogue = A.Fake<ICatalogue>();
         private readonly DdsContext ddsContext;
+        private readonly IStorage storage = A.Fake<IStorage>();
+        private readonly IIdentityService identityService = A.Fake<IIdentityService>();
         private readonly PresentationController sut;
 
         public PresentationControllerWorkIdRedirectTests()
         {
-            var options = Options.Create(new DdsOptions
-            {
-                LinkedDataDomain = "https://test.linkeddata",
-                PresentationContainer = "presentation",
-                WellcomeCollectionApi = "https://test.wellcomeapi",
-                ApiWorkTemplate = "https://api.wellcomecollection.org/catalogue/v2/works"
-            });
-            var storage = A.Fake<IStorage>();
             A.CallTo(() => storage.GetStream("presentation", A<string>._))
                 .ReturnsLazily((string _, string path) => Task.FromResult<Stream?>(
                     stored.Contains(path) ? new MemoryStream(Encoding.UTF8.GetBytes("{}")) : null));
             A.CallTo(() => catalogue.GetWorkByOtherIdentifier(A<string>._)).Returns(Task.FromResult<Work?>(null));
-            var identityService = A.Fake<IIdentityService>();
             A.CallTo(() => identityService.GetIdentity(A<string>._))
                 .ReturnsLazily((string s) => ParsingIdentityService.Parse(s));
             ddsContext = new DdsContext(new DbContextOptionsBuilder<DdsContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            sut = Controller();
+        }
+
+        private PresentationController Controller(string? rewriteDomainLinksTo = null)
+        {
+            var options = Options.Create(new DdsOptions
+            {
+                LinkedDataDomain = "https://test.linkeddata",
+                RewriteDomainLinksTo = rewriteDomainLinksTo,
+                PresentationContainer = "presentation",
+                WellcomeCollectionApi = "https://test.wellcomeapi",
+                ApiWorkTemplate = "https://api.wellcomecollection.org/catalogue/v2/works"
+            });
             var linkRewriter = new LinkRewriter(options);
-            sut = new PresentationController(
+            return new PresentationController(
                 new NullLogger<PresentationController>(),
                 options,
                 new Helpers(storage, linkRewriter),
@@ -203,7 +210,8 @@ namespace Wellcome.Dds.Server.Tests.Controllers
 
             var result = await Get(path, "ppjle/a/5/3");
 
-            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}PPJLE/A/5/3");
+            result.Should().BeOfType<RedirectResult>().Which.Should().BeEquivalentTo(
+                new { Url = $"{Root}/{path}PPJLE/A/5/3", Permanent = false }, "the catalogue's answer can change");
         }
 
         [Theory]
@@ -217,7 +225,134 @@ namespace Wellcome.Dds.Server.Tests.Controllers
 
             var result = await Get(path, "PPCRI/A");
 
-            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}collections/archives/PPCRI/A");
+            result.Should().BeOfType<RedirectResult>().Which.Should().BeEquivalentTo(
+                new { Url = $"{Root}/{path}collections/archives/PPCRI/A", Permanent = false });
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_work_with_neither_a_IIIF_location_nor_a_reference_number_is_404(string path)
+        {
+            // a2289waz: a zine in closed stores, never digitised. Production redirected it to the archives root.
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("a2289waz")).Returns(new Work { Id = "a2289waz" });
+
+            var result = await Get(path, "a2289waz");
+
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_catalogue_that_does_not_answer_gives_404_not_500(string path)
+        {
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("ppjle/a/5/3"))
+                .ThrowsAsync(new HttpRequestException("503 Service Unavailable"));
+
+            var result = await Get(path, "ppjle/a/5/3");
+
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_location_naming_an_invalid_b_number_is_404_not_500(string path)
+        {
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("ppjle/a/5/3")).Returns(new Work
+            {
+                Id = "sjr92kt4",
+                Items = new[]
+                {
+                    new Item
+                    {
+                        Locations = new[]
+                        {
+                            new Location
+                            {
+                                LocationType = new LabelledEntity { Id = "iiif-presentation" },
+                                Url = "https://iiif.wellcomecollection.org/presentation/b12345678" // wrong check digit
+                            }
+                        }
+                    }
+                }
+            });
+
+            var result = await Get(path, "ppjle/a/5/3");
+
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_CALM_reference_redirects_to_the_Manifestation_that_carries_it(string path)
+        {
+            // SB/1/1/298 was catalogued in CALM and digitised through Goobi as b19995271
+            Stored("b19995271");
+            ddsContext.Manifestations.Add(new Manifestation
+            {
+                Id = "b19995271", ManifestationIdentifier = "b19995271", PackageIdentifier = "b19995271",
+                WorkId = "w3n9x2ab", CalmRef = "SB/1/1/298"
+            });
+            await ddsContext.SaveChangesAsync();
+
+            var result = await Get(path, "SB/1/1/298");
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}b19995271");
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_reference_carried_by_one_volume_redirects_to_that_volume_not_the_Collection(string path)
+        {
+            GivenAMultiVolumeWorkAndASingleVolumeOne();
+            var volume = await ddsContext.Manifestations.FindAsync("b30777537_0002");
+            volume!.CalmAltRef = "XYZ/2";
+            await ddsContext.SaveChangesAsync();
+
+            var result = await Get(path, "XYZ/2");
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}b30777537_0002");
+        }
+
+        [Theory]
+        [InlineData("v2/", "http://iiif.io/api/presentation/3/context.json")]
+        [InlineData("v3/", "http://iiif.io/api/presentation/2/context.json")]
+        public async Task A_version_path_serves_its_own_version_whatever_the_Accept_header_says(string path, string otherContext)
+        {
+            Stored("b30074976");
+            sut.ControllerContext.HttpContext.Request.Headers.Accept = $"application/ld+json;profile=\"{otherContext}\"";
+
+            var result = await Get(path, "b30074976");
+
+            result.Should().BeOfType<FileStreamResult>().Which.ContentType.Should()
+                .Contain(path == "v2/" ? "presentation/2" : "presentation/3");
+        }
+
+        [Fact]
+        public async Task The_casing_redirect_rewrites_the_domain_for_local_development()
+        {
+            GivenAMultiVolumeWorkAndASingleVolumeOne();
+            var local = Controller("http://localhost:8084");
+
+            var result = await local.V2("B30074976");
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should()
+                .Be("http://localhost:8084/presentation/v2/b30074976");
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task Canvas_and_range_ids_are_404_without_reading_storage(string path)
+        {
+            // Never minted on the version paths, and never served on their own on any path
+            stored.Add($"{(path == "" ? "v3/" : path)}b30074976/canvases/b30074976_0001.jp2");
+
+            var canvas = await Get(path, "b30074976/canvases/b30074976_0001.jp2");
+            var range = await Get(path, "b30074976/ranges/r-1");
+
+            canvas.Should().BeOfType<NotFoundObjectResult>();
+            range.Should().BeOfType<NotFoundObjectResult>();
+            A.CallTo(() => storage.GetStream(A<string>._, A<string>._)).MustNotHaveHappened();
+            sut.Response.Headers.CacheControl.ToString().Should().StartWith("public, s-maxage=2592000");
         }
 
         [Fact]

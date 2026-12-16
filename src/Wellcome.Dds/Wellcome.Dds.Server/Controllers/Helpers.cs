@@ -47,7 +47,7 @@ namespace Wellcome.Dds.Server.Controllers
         /// <summary>
         /// As <see cref="ServeIIIFContent"/>, but null when nothing is stored at the path.
         /// </summary>
-        public async Task<IActionResult> TryServeIIIFContent(string container, string path, string contentType,
+        public async Task<IActionResult?> TryServeIIIFContent(string container, string path, string contentType,
             ControllerBase controller)
         {            
             var stream = await storage.GetStream(container, path);

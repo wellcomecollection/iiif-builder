@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -212,11 +213,22 @@ namespace Wellcome.Dds.Server.Controllers
         /// The last resort for a presentation path with nothing in storage: ask the catalogue for a work with this
         /// identifier. A work with a IIIF location redirects to the Manifest or Collection it names. An archive
         /// node without one redirects to its archive Collection: someone has likely hacked back the URL path.
+        /// Any other work, such as a book that has not been digitised, is a 404, as is a catalogue that does not
+        /// answer: the request was for something not stored, so a failure to find an alternative is still a 404.
         /// </summary>
         [NonAction]
         public async Task<IActionResult> RedirectFromCatalogue(DdsIdentity ddsId, Version? pathVersion)
         {
-            var work = await catalogue.GetWorkByOtherIdentifier(ddsId.Value);
+            Work work;
+            try
+            {
+                work = await catalogue.GetWorkByOtherIdentifier(ddsId.Value);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                logger.LogWarning(ex, "The catalogue did not answer for {id}, so return 404", ddsId.Value);
+                return NotFound();
+            }
             if (work == null)
             {
                 return NotFound();
@@ -238,6 +250,11 @@ namespace Wellcome.Dds.Server.Controllers
                 return Redirect(PresentationUri(target.Value, pathVersion));
             }
 
+            if (!work.ReferenceNumber.HasText())
+            {
+                logger.LogDebug("{id} is work {workId}, which has neither a IIIF location nor a reference number, so return 404", ddsId.Value, work.Id);
+                return NotFound();
+            }
             var archiveCollection = Versioned(uriPatterns.CollectionForAggregation("archives", work.ReferenceNumber), pathVersion);
             logger.LogDebug("{id} is an archive node without a Manifest, so redirect to {archiveCollection}", ddsId.Value, archiveCollection);
             return Redirect(archiveCollection);
@@ -545,18 +562,8 @@ namespace Wellcome.Dds.Server.Controllers
         
         
         /// <summary>
-        /// The identifier of the Manifest or Collection that a work with a IIIF digital location points to.
-        ///
-        /// For a digitised item that is a b-number. A work merged from a print and an e-record carries both
-        /// b-numbers, and the catalogue may list the print one first, so prefer the b-number in the digital
-        /// location itself.
-        ///
-        /// A born digital item's work carries a b-number too, from its Sierra record, but there is no
-        /// Manifest under it: the Manifest is under the archive reference, which is what its digital
-        /// location names, in the casing it has in storage. So when the location names no b-number, take
-        /// what it does name. If a work has more than one location, prefer the one naming what was asked for.
-        ///
-        /// The first Sierra b-number remains the last resort, for a location that names nothing we can read.
+        /// The identity of the Manifest or Collection that a work with a IIIF digital location points to
+        /// (see <see cref="ManifestIdentifier"/>), or null if there is none or it is not a valid identifier.
         /// </summary>
         private DdsIdentity ManifestTarget(Work work, string requested)
         {
@@ -576,6 +583,20 @@ namespace Wellcome.Dds.Server.Controllers
             }
         }
 
+        /// <summary>
+        /// The identifier of the Manifest or Collection that a work with a IIIF digital location points to.
+        ///
+        /// For a digitised item that is a b-number. A work merged from a print and an e-record carries both
+        /// b-numbers, and the catalogue may list the print one first, so prefer the b-number in the digital
+        /// location itself.
+        ///
+        /// A born digital item's work carries a b-number too, from its Sierra record, but there is no
+        /// Manifest under it: the Manifest is under the archive reference, which is what its digital
+        /// location names, in the casing it has in storage. So when the location names no b-number, take
+        /// what it does name. If a work has more than one location, prefer the one naming what was asked for.
+        ///
+        /// The first Sierra b-number remains the last resort, for a location that names nothing we can read.
+        /// </summary>
         private static string ManifestIdentifier(Work work, string requested) =>
             work.GetDigitisedBNumbers().FirstOrDefault()
             ?? PresentationIdentifierFor(work, requested)
