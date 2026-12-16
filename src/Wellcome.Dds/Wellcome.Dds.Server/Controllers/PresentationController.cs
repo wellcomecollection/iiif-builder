@@ -127,7 +127,7 @@ namespace Wellcome.Dds.Server.Controllers
         /// </summary>
         private async Task<IActionResult> ServePresentation(string id, Version? pathVersion)
         {
-            logger.LogDebug("IIIF Resource request for {id} on {pathVersion} path", id, pathVersion?.ToString() ?? "canonical");
+            logger.LogDebug("IIIF Resource request for {id} on {pathVersion} path", id?.LogSafe(), pathVersion?.ToString() ?? "canonical");
             if (string.IsNullOrEmpty(id))
             {
                 return NotFound();
@@ -169,7 +169,7 @@ namespace Wellcome.Dds.Server.Controllers
                 normalised => linkRewriter.TransformIdentifier(PresentationUri(normalised, pathVersion)));
             if (redirect != null)
             {
-                logger.LogDebug("{id} required redirect to {redirect}", id, redirect);
+                logger.LogDebug("{id} required redirect to {redirect}", id.LogSafe(), redirect.LogSafe());
                 return Redirect(redirect);
             }
 
@@ -182,7 +182,7 @@ namespace Wellcome.Dds.Server.Controllers
                 }
             }
 
-            logger.LogInformation("{ddsId} does not exist in storage for {version}", ddsId.Value, version);
+            logger.LogInformation("{ddsId} does not exist in storage for {version}", ddsId.Value.LogSafe(), version);
             return await HandleMissingPresentationResource(ddsId, pathVersion);
         }
 
@@ -199,10 +199,10 @@ namespace Wellcome.Dds.Server.Controllers
             {
                 if (target == id)
                 {
-                    logger.LogInformation("Returning 404: {id} is a known Manifestation with nothing in storage", id);
+                    logger.LogInformation("Returning 404: {id} is a known Manifestation with nothing in storage", id.LogSafe());
                     return NotFound();
                 }
-                logger.LogInformation("{id} names {target}; RedirectPermanent", id, target);
+                logger.LogInformation("{id} names {target}; RedirectPermanent", id.LogSafe(), target.LogSafe());
                 return RedirectPermanent(PresentationUri(target, pathVersion));
             }
 
@@ -226,7 +226,7 @@ namespace Wellcome.Dds.Server.Controllers
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
-                logger.LogWarning(ex, "The catalogue did not answer for {id}, so return 404", ddsId.Value);
+                logger.LogWarning(ex, "The catalogue did not answer for {id}, so return 404", ddsId.Value.LogSafe());
                 return NotFound();
             }
             if (work == null)
@@ -238,13 +238,13 @@ namespace Wellcome.Dds.Server.Controllers
                 var target = ManifestTarget(work, ddsId.Value);
                 if (target == null)
                 {
-                    logger.LogInformation("Has digital location but can't get a Manifest identifier for {id}, return 404", ddsId.Value);
+                    logger.LogInformation("Has digital location but can't get a Manifest identifier for {id}, return 404", ddsId.Value.LogSafe());
                     return NotFound();
                 }
                 if (target == ddsId)
                 {
                     // It is what was asked for, and nothing is stored for it: redirecting would be a loop
-                    logger.LogDebug("{ddsId} is its own Manifest identifier, so return 404", ddsId);
+                    logger.LogDebug("{ddsId} is its own Manifest identifier, so return 404", ddsId.Value.LogSafe());
                     return NotFound();
                 }
                 return Redirect(PresentationUri(target.Value, pathVersion));
@@ -252,11 +252,11 @@ namespace Wellcome.Dds.Server.Controllers
 
             if (!work.ReferenceNumber.HasText())
             {
-                logger.LogDebug("{id} is work {workId}, which has neither a IIIF location nor a reference number, so return 404", ddsId.Value, work.Id);
+                logger.LogDebug("{id} is work {workId}, which has neither a IIIF location nor a reference number, so return 404", ddsId.Value.LogSafe(), work.Id.LogSafe());
                 return NotFound();
             }
             var archiveCollection = Versioned(uriPatterns.CollectionForAggregation("archives", work.ReferenceNumber), pathVersion);
-            logger.LogDebug("{id} is an archive node without a Manifest, so redirect to {archiveCollection}", ddsId.Value, archiveCollection);
+            logger.LogDebug("{id} is an archive node without a Manifest, so redirect to {archiveCollection}", ddsId.Value.LogSafe(), archiveCollection.LogSafe());
             return Redirect(archiveCollection);
         }
 
@@ -519,11 +519,11 @@ namespace Wellcome.Dds.Server.Controllers
         public async Task<IActionResult> ArchivesReference(string referenceNumber)
         {
             logger.LogDebug("Handling potential V3 Archives reference {referenceNumber} on {requestPath}", 
-                referenceNumber, Request.Path);
+                referenceNumber.LogSafe(), Request.Path.ToString().LogSafe());
             Collection collection;
             if (referenceNumber == Manifestation.EmptyTopLevelArchiveReference)
             {
-                logger.LogDebug("{referenceNumber} is top level collection", referenceNumber);
+                logger.LogDebug("{referenceNumber} is top level collection", referenceNumber.LogSafe());
                 collection = GetNoCollectionArchive();
             }
             else
@@ -539,7 +539,7 @@ namespace Wellcome.Dds.Server.Controllers
                     var target = ManifestTarget(work, referenceNumber);
                     if (target == null)
                     {
-                        logger.LogInformation("Has digital location but can't get a Manifest identifier for {referenceNumber}, return 404", referenceNumber);
+                        logger.LogInformation("Has digital location but can't get a Manifest identifier for {referenceNumber}, return 404", referenceNumber.LogSafe());
                         return NotFound();
                     }
                     return Redirect(uriPatterns.Manifest(target.Value));
@@ -578,7 +578,7 @@ namespace Wellcome.Dds.Server.Controllers
             }
             catch (FormatException)
             {
-                logger.LogWarning("The IIIF location of work {workId} names {identifier}, which is not a valid identifier", work.Id, identifier);
+                logger.LogWarning("The IIIF location of work {workId} names {identifier}, which is not a valid identifier", work.Id.LogSafe(), identifier.LogSafe());
                 return null;
             }
         }
@@ -638,7 +638,7 @@ namespace Wellcome.Dds.Server.Controllers
         public async Task<IActionResult> ArchivesReferenceV2(string referenceNumber)
         {
             logger.LogDebug("Handling potential V2 Archives reference {referenceNumber} on {requestPath}", 
-                referenceNumber, Request.Path);
+                referenceNumber.LogSafe(), Request.Path.ToString().LogSafe());
             IIIF.Presentation.V2.Collection collection;
             if (referenceNumber == Manifestation.EmptyTopLevelArchiveReference)
             {
