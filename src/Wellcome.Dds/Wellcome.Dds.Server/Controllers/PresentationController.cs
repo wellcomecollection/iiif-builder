@@ -524,12 +524,22 @@ namespace Wellcome.Dds.Server.Controllers
         private static string PresentationIdentifierFor(Work work, string requested)
         {
             var identifiers = work.GetIiifPresentationIdentifiers().ToList();
-            return identifiers.FirstOrDefault(id => SameReference(id, requested)) ?? identifiers.FirstOrDefault();
+            return identifiers.FirstOrDefault(id => SameIdentifier(id, requested))
+                   ?? identifiers.FirstOrDefault(id => SameReference(id, requested))
+                   ?? identifiers.FirstOrDefault();
         }
 
         /// <summary>
-        /// Whether two forms of an archive reference are the same reference, ignoring case and separators:
-        /// ppjle/a/5/3, PPJLE_A_5_3 and the catalogue's PP/JLE/A/5/3 are all PPJLE/A/5/3.
+        /// Whether two identifiers are the same once case is ignored and underscores are read as slashes,
+        /// as the identity service reads them: ppjle/a/5/3 and PPJLE_A_5_3 are both PPJLE/A/5/3.
+        /// </summary>
+        private static bool SameIdentifier(string a, string b) =>
+            string.Equals(a.Replace('_', '/'), b.Replace('_', '/'), StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// A looser match, for the catalogue's form of a reference, which has a slash the identifier does
+        /// not: PP/JLE/A/5/3 is PPJLE/A/5/3. Ignores every separator, so PPDBL/B/1/4 and PPDBL/B/14 match
+        /// each other here; that is why <see cref="SameIdentifier"/> is tried first.
         /// Only used to choose among one work's own locations.
         /// </summary>
         private static bool SameReference(string a, string b) =>

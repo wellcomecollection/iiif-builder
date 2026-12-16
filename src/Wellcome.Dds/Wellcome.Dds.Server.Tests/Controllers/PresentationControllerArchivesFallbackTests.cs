@@ -234,6 +234,31 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             v2.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/4");
         }
 
+        // Both references are real; without separators they are the same letters and digits
+        [Theory]
+        [InlineData("PPDBL/B/14", "PPDBL/B/14")]
+        [InlineData("ppdbl/b/14", "PPDBL/B/14")]
+        [InlineData("PPDBL_B_14", "PPDBL/B/14")]
+        [InlineData("PPDBL/B/1/4", "PPDBL/B/1/4")]
+        [InlineData("ppdbl/b/1/4", "PPDBL/B/1/4")]
+        public async Task References_that_differ_only_in_separators_are_told_apart(string requested, string expected)
+        {
+            foreach (var locations in new[]
+                     {
+                         new[] { "PPDBL/B/1/4", "PPDBL/B/14" },
+                         new[] { "PPDBL/B/14", "PPDBL/B/1/4" }
+                     })
+            {
+                A.CallTo(() => catalogue.GetWorkByOtherIdentifier(requested)).Returns(WorkWithLocations(
+                    $"https://iiif.wellcomecollection.org/presentation/{locations[0]}",
+                    $"https://iiif.wellcomecollection.org/presentation/{locations[1]}"));
+
+                var result = await sut.ArchivesReferenceV2(requested);
+
+                result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/{expected}");
+            }
+        }
+
         [Fact]
         public async Task A_work_with_several_locations_none_of_them_asked_for_redirects_to_the_first()
         {
@@ -255,6 +280,28 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             var result = await sut.ArchivesReference("PPCRI/A/1", fromPresentationPath: true);
 
             result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/b16784613");
+        }
+
+        [Fact]
+        public async Task The_IIIF_3_route_is_404_when_the_location_names_nothing_and_the_work_has_no_b_number()
+        {
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier("PPCRI/A/1")).Returns(WorkWith(
+                "https://example.org/somewhere/else"));
+
+            var result = await sut.ArchivesReference("PPCRI/A/1", fromPresentationPath: true);
+
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Fact]
+        public async Task The_IIIF_2_route_redirects_a_request_for_the_Manifests_own_identifier_to_the_Manifest()
+        {
+            // Unlike the IIIF 3 route, the target is a different path (presentation/v2/...), so this is no loop
+            GivenABornDigitalItem("PPJLE/A/5/3", "https://iiif.wellcomecollection.org/presentation/PPJLE/A/5/3");
+
+            var result = await sut.ArchivesReferenceV2("PPJLE/A/5/3");
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/v2/PPJLE/A/5/3");
         }
 
         [Fact]
