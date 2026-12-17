@@ -1,0 +1,48 @@
+@model Wellcome.Dds.Dashboard.Models.ThumbSizesCheckModel
+
+@{
+    ViewBag.Title = "Thumbnail sizes: " + Model.DdsIdentifier.Value;
+}
+
+<div class="col-md-12">
+    <h3 style="margin: 25px 0 20px 0">
+        Thumbnail sizes:
+        @Html.ActionLink(Model.DdsIdentifier.Value, "Manifestation", "Dash", new { id = Model.DdsIdentifier.PathElementSafe }, null)
+    </h3>
+    <p>
+        The thumbnail sizes the DDS predicts for each image, compared with the thumbnails the DLCS (Appetiser)
+        actually made. @Html.ActionLink("All recent checks", "Index", "ThumbSizes")
+    </p>
+</div>
+
+<div class="col-md-6">
+    <h4>Now <small>(live: the METS and the DLCS as they are now; nothing is stored)</small></h4>
+    @if (Model.Live != null)
+    {
+        <partial name="_Check" model="Model.Live"/>
+    }
+    else
+    {
+        <p class="text-danger">@Model.LiveError</p>
+    }
+    <p>
+        <a href="@Url.Action("Check", "ThumbSizes", new { id = Model.DdsIdentifier.PathElementSafe })" class="btn btn-default">
+            <span class="glyphicon glyphicon-refresh"></span> Check again
+        </a>
+    </p>
+</div>
+
+<div class="col-md-6">
+    <h4>At the last build</h4>
+    @if (Model.Recorded != null)
+    {
+        <partial name="_Check" model="Model.Recorded"/>
+    }
+    else
+    {
+        <p class="text-muted">
+            No check recorded. One is recorded each time this manifestation is built with
+            <code>Dds:UseDlcsForThumbSizes</code> on.
+        </p>
+    }
+</div>

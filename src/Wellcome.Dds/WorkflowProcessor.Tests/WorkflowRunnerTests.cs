@@ -12,6 +12,7 @@ using Wellcome.Dds.Catalogue;
 using Wellcome.Dds.Common;
 using Wellcome.Dds.Identifiers;
 using Wellcome.Dds.Repositories.Pdf;
+using Wellcome.Dds.Repositories.Presentation;
 using Xunit;
 
 namespace WorkflowProcessor.Tests
@@ -52,7 +53,8 @@ namespace WorkflowProcessor.Tests
                 null,
                 identityService,
                 A.Fake<IPdfThumbnailService>(),
-                A.Fake<IIdentityCrossCheck>());
+                A.Fake<IIdentityCrossCheck>(),
+                A.Fake<IThumbnailSizeCheckStore>());
         }
         
         [Fact]

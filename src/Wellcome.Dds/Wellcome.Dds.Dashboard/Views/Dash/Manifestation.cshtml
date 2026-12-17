@@ -341,6 +341,45 @@
         </div>
         @* END Side Nav Link Panel *@
 
+        @* BEGIN Thumbnail sizes: predicted vs made by the DLCS *@
+        @if (Model.DigitisedManifestation.MetsManifestation.Sequence?.Any(pf => pf.Family == Wellcome.Dds.AssetDomain.Dlcs.AssetFamily.Image) == true)
+        {
+            var thumbCheck = Model.ThumbnailSizeCheck;
+            <div class="panel panel-@(thumbCheck == null ? "default" : thumbCheck.HasDifferences ? "warning" : "success")">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Thumbnail sizes</h3>
+                </div>
+                <div class="panel-body">
+                    @if (thumbCheck == null)
+                    {
+                        <p class="text-muted">No check recorded at build.</p>
+                    }
+                    else
+                    {
+                        <p>
+                            Checked at build, @StringUtils.GetLocalDate(thumbCheck.Checked):
+                            @($"{thumbCheck.Images:n0}") images.
+                            @if (!thumbCheck.HasDifferences)
+                            {
+                                <span>All as predicted.</span>
+                            }
+                            else
+                            {
+                                <br/>
+                                @if (thumbCheck.SizesDiffer > 0) { <span>@thumbCheck.SizesDiffer with different sizes. </span> }
+                                @if (thumbCheck.CountsDiffer > 0) { <span>@thumbCheck.CountsDiffer with a different number of sizes. </span> }
+                                @if (thumbCheck.Unmatched > 0) { <span class="text-danger">@thumbCheck.Unmatched not matched. </span> }
+                            }
+                        </p>
+                    }
+                    <a href="@Url.Action("Check", "ThumbSizes", new { id = Model.DdsIdentifier.PathElementSafe })" class="btn btn-default btn-sm">
+                        <span class="glyphicon glyphicon-search"></span> Check now
+                    </a>
+                </div>
+            </div>
+        }
+        @* END Thumbnail sizes *@
+
 
         @* BEGIN Mixed Access Conditions Notice *@
         @* (quite rare so worth surfacing in the dashboard, when a single manifestation assets with different access conditions *@

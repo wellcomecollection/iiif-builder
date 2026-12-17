@@ -22,12 +22,15 @@ using Wellcome.Dds.Common;
 using Wellcome.Dds.Dashboard.Controllers;
 using Wellcome.Dds.IIIFBuilding;
 
+using Wellcome.Dds.Repositories.Presentation;
+
 namespace Wellcome.Dds.Dashboard.Models
 {
     public class ManifestationModelBuilder
     {
         private readonly IAmazonS3 amazonS3;
         private readonly ILogger<ManifestationModelBuilder> logger;
+        private readonly IThumbnailSizeCheckStore thumbnailSizeCheckStore;
         private readonly ICatalogue catalogue;
         private readonly IDigitalObjectRepository digitalObjectRepository;
         private readonly ISimpleCache cache;
@@ -51,9 +54,11 @@ namespace Wellcome.Dds.Dashboard.Models
             ISimpleCache cache,
             UriPatterns uriPatterns,
             IMetsRepository metsRepository,
-            IIdentityService identityService
+            IIdentityService identityService,
+            IThumbnailSizeCheckStore thumbnailSizeCheckStore
         )
         {
+            this.thumbnailSizeCheckStore = thumbnailSizeCheckStore;
             this.ddsOptions = ddsOptions.Value;
             this.amazonS3 = amazonS3;
             this.logger = logger;
@@ -204,6 +209,7 @@ namespace Wellcome.Dds.Dashboard.Models
                     
                     jobLogger.Log("Start S3 file queries");
                     await PopulateLastWriteTimes(model);
+                    model.ThumbnailSizeCheck = await thumbnailSizeCheckStore.GetLatest(model.DdsIdentifier.Value);
                     jobLogger.Log("Finish S3 file queries");
                     
                     return new OverallResult

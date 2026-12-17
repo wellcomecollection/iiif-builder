@@ -101,6 +101,9 @@ public class ThumbnailSizeDecorator
             if (dlcsThumbService.Sizes.Count != ddsThumbService.Sizes.Count)
             {
                 successResult.CountsDiffer = true;
+                // kept for the record only (ThumbnailSizeCheck); the Manifest keeps the predicted sizes
+                successResult.ComputedSizes = ddsThumbService.Sizes;
+                successResult.GeneratedSizes = dlcsThumbService.Sizes;
                 continue; // i.e., don't see if SizesDiffer
                 
                 // Put this back in when we have a super-reliable engine-thumbs
