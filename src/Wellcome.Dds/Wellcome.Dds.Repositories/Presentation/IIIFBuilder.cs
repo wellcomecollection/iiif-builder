@@ -388,7 +388,7 @@ namespace Wellcome.Dds.Repositories.Presentation
                 foreach (var metsManifestation in metsCollection.Manifestations)
                 {
                     var type = metsManifestation.Type;
-                    if (type == "Video" || type == "Audio" || type == "Transcript") // anything else?
+                    if (AVPackage.IsAVType(type))
                     {
                         if (state == null)
                         {

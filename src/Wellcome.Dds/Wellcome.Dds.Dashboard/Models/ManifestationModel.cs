@@ -25,6 +25,13 @@ namespace Wellcome.Dds.Dashboard.Models
 
         private static readonly char[] SlashSeparator = new[] { '/' };
         public DdsIdentity DdsIdentifier { get; set; }
+
+        /// <summary>
+        /// The identity the published Manifest for this Manifestation is served under. Usually the same as
+        /// <see cref="DdsIdentifier"/>, but for an AV package published as one Manifest (see
+        /// <see cref="AVPackage"/>) it is the package.
+        /// </summary>
+        public DdsIdentity LiveIdentifier { get; set; }
         public IDigitalManifestation DigitisedManifestation { get; set; }
         public ICollection Parent { get; set; }
         public ICollection GrandParent { get; set; }
