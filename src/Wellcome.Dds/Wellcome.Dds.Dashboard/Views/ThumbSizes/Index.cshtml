@@ -1,0 +1,122 @@
+@using Utils
+@model Wellcome.Dds.Dashboard.Models.ThumbSizesModel
+
+@{
+    ViewBag.Title = "Thumbnail sizes";
+}
+
+<div class="col-md-12">
+    <h3 style="margin: 25px 0 20px 0">Thumbnail sizes</h3>
+    <p>
+        Each time a Manifest is built with <code>Dds:UseDlcsForThumbSizes</code> on, the DDS compares the thumbnail
+        sizes it predicted for each image with the thumbnails the DLCS (Appetiser) actually made, and writes the
+        DLCS sizes into the Manifest. These are those comparisons. When Appetiser makes every thumbnail the size
+        predicted, the comparison, and this page's record, can go.
+    </p>
+    <p>
+        Last
+        @foreach (var d in new[] { 1, 7, 30, 90 })
+        {
+            var label = d == 1 ? "1 day" : $"{d} days";
+            if (d == Model.Days)
+            {
+                <strong>@label</strong>
+            }
+            else
+            {
+                @Html.ActionLink(label, "Index", "ThumbSizes", new { days = d }, null)
+            }
+            @(d == 90 ? "" : " | ")
+        }
+        <span class="text-muted">(UTC days)</span>
+    </p>
+    @if (Model.Truncated)
+    {
+        <p class="text-warning">
+            There were more checks than this page reads; the figures cover the most recent ones only.
+        </p>
+    }
+</div>
+
+<div class="col-md-12">
+    <h4>By day</h4>
+    @if (Model.ByDay.Count == 0)
+    {
+        <p class="text-muted">No checks recorded in this period.</p>
+    }
+    else
+    {
+        <table class="table table-condensed" style="width: auto;">
+            <thead>
+            <tr>
+                <th>Day</th>
+                <th class="text-right">Manifests checked</th>
+                <th class="text-right">with differences</th>
+                <th class="text-right">Images</th>
+                <th class="text-right">Different sizes</th>
+                <th class="text-right">Different number</th>
+                <th class="text-right">Not matched</th>
+                <th class="text-right">Images not as predicted</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var day in Model.ByDay)
+            {
+                <tr class="@(day.SizesDiffer + day.CountsDiffer + day.Unmatched > 0 ? "warning" : "success")">
+                    <td>@day.Day.ToString("yyyy-MM-dd")</td>
+                    <td class="text-right">@($"{day.Checks:n0}")</td>
+                    <td class="text-right">@($"{day.ChecksWithDifferences:n0}")</td>
+                    <td class="text-right">@($"{day.Images:n0}")</td>
+                    <td class="text-right">@($"{day.SizesDiffer:n0}")</td>
+                    <td class="text-right">@($"{day.CountsDiffer:n0}")</td>
+                    <td class="text-right">@($"{day.Unmatched:n0}")</td>
+                    <td class="text-right">@day.DifferentRate.ToString("P2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+<div class="col-md-12">
+    <h4>Manifests with differences</h4>
+    @if (Model.WithDifferences.Count == 0)
+    {
+        <p class="text-muted">None.</p>
+    }
+    else
+    {
+        <table class="table table-condensed table-striped" style="width: auto;">
+            <thead>
+            <tr>
+                <th>Checked</th>
+                <th>Manifestation</th>
+                <th class="text-right">Images</th>
+                <th class="text-right">Different sizes</th>
+                <th class="text-right">Different number</th>
+                <th class="text-right">Not matched</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var l in Model.WithDifferences)
+            {
+                var pathId = Model.PathId(l.Manifestation);
+                <tr>
+                    <td>@StringUtils.GetLocalDate(l.Checked)</td>
+                    <td>@Html.ActionLink(l.Manifestation, "Manifestation", "Dash", new { id = pathId }, null)</td>
+                    <td class="text-right">@($"{l.Images:n0}")</td>
+                    <td class="text-right">@($"{l.SizesDiffer:n0}")</td>
+                    <td class="text-right">@($"{l.CountsDiffer:n0}")</td>
+                    <td class="text-right">@($"{l.Unmatched:n0}")</td>
+                    <td>@Html.ActionLink("details", "Check", "ThumbSizes", new { id = pathId }, null)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (Model.WithDifferences.Count >= Model.MaxListed)
+        {
+            <p class="text-muted">The most recent @Model.MaxListed.</p>
+        }
+    }
+</div>

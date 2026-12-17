@@ -462,6 +462,16 @@ namespace Wellcome.Dds.Repositories.Presentation
                 var result = task.Result;
                 logger.LogInformation("After calling UpdateManifestSizesFromExternal");
                 
+                // A record of the comparison, which the workflow runner stores for the dashboard
+                var check = ThumbnailSizeComparison.FromDecoratorResults(
+                    metsManifestation.Identifier, result, DateTime.UtcNow);
+                buildResult.ThumbnailSizeCheck = check;
+                logger.LogInformation(
+                    "Thumbnail sizes for {Manifestation}: {Images} images, {SizesDiffer} with different sizes, " +
+                    "{CountsDiffer} with a different number of sizes, {Unmatched} not matched; corrected: {Corrected}",
+                    check.Manifestation, check.Images, check.SizesDiffer, check.CountsDiffer, check.Unmatched,
+                    check.Corrected);
+
                 if (result.Any(r => r.Success == false))
                 {
                     logger.LogError("Could not populate DDS Manifest with DLCS sizes");

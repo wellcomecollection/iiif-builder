@@ -149,6 +149,8 @@ namespace Wellcome.Dds.Dashboard
             // These are non-working impls atm
             services.AddScoped<Synchroniser>(); // make this a service provided by IDds
             services.AddSingleton<ThumbnailSizeDecorator>();
+            services.AddSingleton<IThumbnailSizeCheckStore, ThumbnailSizeCheckStore>();
+            services.AddTransient<LiveThumbnailSizeChecker>();
             
             services.AddScoped<IDds, Wellcome.Dds.Repositories.Dds>();
             services.AddScoped<Wellcome.Dds.Common.IIdentityStatsRepository, Wellcome.Dds.Repositories.IdentityStatsRepository>();

@@ -1,0 +1,90 @@
+@using Utils
+@model Wellcome.Dds.IIIFBuilding.ThumbnailSizeCheck
+
+@* One thumbnail size check: counts, then the differences it kept *@
+@{
+    var css = Model.HasDifferences ? "warning" : "success";
+}
+<table class="table table-condensed" style="width: auto;">
+    <tr><th>Checked</th><td>@StringUtils.GetLocalDate(Model.Checked)</td></tr>
+    <tr><th>Images with thumbnails</th><td class="text-right">@($"{Model.Images:n0}")</td></tr>
+    <tr class="@(Model.SizesDiffer > 0 ? "warning" : "")">
+        <th>Different sizes <small class="text-muted">(same number of sizes)</small></th>
+        <td class="text-right">@($"{Model.SizesDiffer:n0}")</td>
+    </tr>
+    <tr class="@(Model.CountsDiffer > 0 ? "warning" : "")">
+        <th>Different number of sizes</th>
+        <td class="text-right">@($"{Model.CountsDiffer:n0}")</td>
+    </tr>
+    <tr class="@(Model.Unmatched > 0 ? "danger" : "")">
+        <th>Not matched with the DLCS</th>
+        <td class="text-right">@($"{Model.Unmatched:n0}")</td>
+    </tr>
+    @if (Model.Source == Wellcome.Dds.IIIFBuilding.ThumbnailSizeCheck.SourceBuild)
+    {
+        <tr>
+            <th>DLCS sizes written into the Manifest</th>
+            <td>
+                @if (!Model.Corrected)
+                {
+                    <div class="text-danger">None: not every image could be matched, so the Manifest has the predicted sizes</div>
+                }
+                else if (Model.SizesDiffer == 0 && Model.CountsDiffer == 0)
+                {
+                    <div>Not needed</div>
+                }
+                else
+                {
+                    @if (Model.SizesDiffer > 0)
+                    {
+                        <div>Yes, for the @($"{Model.SizesDiffer:n0}") with different sizes</div>
+                    }
+                    @if (Model.CountsDiffer > 0)
+                    {
+                        <div class="text-danger">No, for the @($"{Model.CountsDiffer:n0}") with a different number of sizes: the Manifest has the predicted sizes</div>
+                    }
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+@if (!Model.HasDifferences && Model.Images > 0)
+{
+    <p class="text-@css">Every thumbnail is the size predicted.</p>
+}
+
+@if (Model.Problems.Count > 0)
+{
+    <ul class="text-danger">
+        @foreach (var problem in Model.Problems)
+        {
+            <li>@problem</li>
+        }
+    </ul>
+}
+
+@if (Model.Differences.Count > 0)
+{
+    var differing = Model.SizesDiffer + Model.CountsDiffer;
+    <table class="table table-condensed table-striped">
+        <thead>
+        <tr><th>#</th><th>Asset</th><th>Predicted</th><th>Made by the DLCS</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var d in Model.Differences)
+        {
+            <tr>
+                <td>@d.Index</td>
+                <td>@d.Asset @if (d.CountDiffers) { <span class="label label-warning">count</span> }</td>
+                <td><code>@d.Expected</code></td>
+                <td><code>@d.Actual</code></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (differing > Model.Differences.Count)
+    {
+        <p class="text-muted">The first @Model.Differences.Count of @differing images with differences.</p>
+    }
+}

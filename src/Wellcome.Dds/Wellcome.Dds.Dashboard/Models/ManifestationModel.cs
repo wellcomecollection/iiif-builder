@@ -27,6 +27,11 @@ namespace Wellcome.Dds.Dashboard.Models
         public DdsIdentity DdsIdentifier { get; set; }
 
         /// <summary>
+        /// The latest thumbnail size check recorded when this manifestation was built, if any.
+        /// </summary>
+        public Wellcome.Dds.IIIFBuilding.ThumbnailSizeCheck ThumbnailSizeCheck { get; set; }
+
+        /// <summary>
         /// The identity the published Manifest for this Manifestation is served under. Usually the same as
         /// <see cref="DdsIdentifier"/>, but for an AV package published as one Manifest (see
         /// <see cref="AVPackage"/>) it is the package.

@@ -14,6 +14,7 @@ using Wellcome.Dds.Common;
 using Wellcome.Dds.Identifiers;
 using Wellcome.Dds.IIIFBuilding;
 using Wellcome.Dds.Repositories.Pdf;
+using Wellcome.Dds.Repositories.Presentation;
 using Xunit;
 
 namespace WorkflowProcessor.Tests
@@ -60,7 +61,8 @@ namespace WorkflowProcessor.Tests
                 null,
                 new ParsingIdentityService(new MemoryCache(new MemoryCacheOptions())),
                 A.Fake<IPdfThumbnailService>(),
-                crossCheck);
+                crossCheck,
+                A.Fake<IThumbnailSizeCheckStore>());
         }
 
         private static WorkflowJob Job(RunnerOptions options) => new WorkflowJob

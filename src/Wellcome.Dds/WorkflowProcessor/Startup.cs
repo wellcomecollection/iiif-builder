@@ -105,6 +105,7 @@ namespace WorkflowProcessor
             NetVips.NetVips.BlockUntrusted = true;
             services.AddHttpClient<ExternalIIIFReader>();
             services.AddSingleton<ThumbnailSizeDecorator>();
+            services.AddSingleton<IThumbnailSizeCheckStore, ThumbnailSizeCheckStore>();
             services
                 .AddScoped<IMetsRepository, MetsRepository>()
                 .AddScoped<IIngestJobRegistry, CloudServicesIngestRegistry>()

@@ -46,6 +46,12 @@ namespace Wellcome.Dds.IIIFBuilding
         public int FileCount { get; set; } = 0;
 
         /// <summary>
+        /// Predicted thumbnail sizes compared with the DLCS's, when Dds:UseDlcsForThumbSizes is on; the
+        /// workflow runner stores it for the dashboard.
+        /// </summary>
+        public ThumbnailSizeCheck? ThumbnailSizeCheck { get; set; }
+
+        /// <summary>
         /// Get storage key where this build result would be stored.
         /// </summary>
         public string GetStorageKey()

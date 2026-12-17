@@ -23,6 +23,7 @@ using Wellcome.Dds.Identifiers;
 using Wellcome.Dds.IIIFBuilding;
 using Wellcome.Dds.Repositories.Presentation.SpecialState;
 using Wellcome.Dds.Repositories.Pdf;
+using Wellcome.Dds.Repositories.Presentation;
 using AccessCondition = Wellcome.Dds.Common.AccessCondition;
 using Version = IIIF.Presentation.Version;
 
@@ -47,6 +48,7 @@ namespace WorkflowProcessor
         private readonly IMemoryCache memoryCache;
         private readonly IIdentityService identityService;
         private readonly IPdfThumbnailService pdfThumbnailService;
+        private readonly IThumbnailSizeCheckStore thumbnailSizeCheckStore;
         private readonly IIdentityCrossCheck identityCrossCheck;
 
         public WorkflowRunner(
@@ -64,8 +66,10 @@ namespace WorkflowProcessor
             IMemoryCache memoryCache,
             IIdentityService identityService,
             IPdfThumbnailService pdfThumbnailService,
-            IIdentityCrossCheck identityCrossCheck)
+            IIdentityCrossCheck identityCrossCheck,
+            IThumbnailSizeCheckStore thumbnailSizeCheckStore)
         {
+            this.thumbnailSizeCheckStore = thumbnailSizeCheckStore;
             this.ingestJobRegistry = ingestJobRegistry;
             this.logger = logger;
             this.runnerOptions = runnerOptions.Value;
@@ -322,6 +326,7 @@ namespace WorkflowProcessor
             // Now we save them all to S3.
             await WriteResultToS3(iiif3BuildResults);
             await WriteResultToS3(iiif2BuildResults);
+            await SaveThumbnailSizeChecks(iiif3BuildResults);
 
             var packageEnd = DateTime.Now;
             job.PackageBuildTime = (long)(packageEnd - start).TotalMilliseconds;
@@ -442,6 +447,21 @@ namespace WorkflowProcessor
             logger.LogInformation("########### Dates");
         }
         
+        /// <summary>
+        /// Store the thumbnail size checks the builder made (only when Dds:UseDlcsForThumbSizes is on) for the
+        /// dashboard. Goes when that setting goes. Never fails the job: the store logs its own failures.
+        /// </summary>
+        private async Task SaveThumbnailSizeChecks(MultipleBuildResult buildResults)
+        {
+            foreach (var buildResult in buildResults.Where(r => r.Outcome == BuildOutcome.Success))
+            {
+                if (buildResult.ThumbnailSizeCheck != null)
+                {
+                    await thumbnailSizeCheckStore.Save(buildResult.ThumbnailSizeCheck);
+                }
+            }
+        }
+
         private async Task WriteResultToS3(MultipleBuildResult buildResults)
         {
             string saveId = "-";
