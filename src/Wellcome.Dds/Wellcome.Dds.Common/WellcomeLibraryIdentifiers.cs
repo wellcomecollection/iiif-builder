@@ -54,7 +54,8 @@ namespace Wellcome.Dds.Common
                 normalisedBNumber = "b" + recordNumber + expectedCheckDigit;
                 if (m.Groups[2].Success && m.Groups[2].Value.HasText())
                 {
-                    char suppliedCheckDigit = m.Groups[2].Value[0];
+                    // An upper-case X is the same check digit as x (b2914615x asked for as B2914615X)
+                    char suppliedCheckDigit = char.ToLowerInvariant(m.Groups[2].Value[0]);
                     // we could throw an exception if a checksum digit was supplied that DOES NOT MATCH
                     if (errorOnInvalidChecksum && suppliedCheckDigit != 'a' && suppliedCheckDigit != expectedCheckDigit)
                     {

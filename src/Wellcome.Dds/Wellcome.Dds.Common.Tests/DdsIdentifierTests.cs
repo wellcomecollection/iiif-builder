@@ -340,6 +340,9 @@ namespace Wellcome.Dds.Common.Tests
         [Theory]
         [InlineData("b19974760", "B19974760")]
         [InlineData("b19974760_233", "B19974760_233")]
+        [InlineData("b2914615x", "B2914615X")]
+        [InlineData("b2914615x", "b2914615X")]
+        [InlineData("b2914615x_0001", "B2914615X_0001")]
         public void An_Identifier_Whose_Case_Is_Normalised_Parses_The_Same_However_It_Is_Asked_For(string lower, string upper)
         {
             ParsingIdentityService.Parse(upper).Value.Should().Be(ParsingIdentityService.Parse(lower).Value);

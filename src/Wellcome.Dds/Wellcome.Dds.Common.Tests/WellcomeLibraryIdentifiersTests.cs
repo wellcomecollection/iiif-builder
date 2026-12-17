@@ -26,6 +26,16 @@ namespace Wellcome.Dds.Common.Tests
             result.Should().Be(normalised);
         }
 
+        [Theory]
+        [InlineData("b2914615x")]
+        [InlineData("B2914615X")]
+        [InlineData("b2914615X")]
+        [InlineData(".B2914615X")]
+        public void GetNormalisedBNumber_Accepts_An_Upper_Case_X_Check_Digit(string bNumber)
+        {
+            WellcomeLibraryIdentifiers.GetNormalisedBNumber(bNumber, true).Should().Be("b2914615x");
+        }
+
         [Fact]
         public void GetNormalisedBNumber_ThrowsOnInvalidChecksum_IfSpecified()
         {
