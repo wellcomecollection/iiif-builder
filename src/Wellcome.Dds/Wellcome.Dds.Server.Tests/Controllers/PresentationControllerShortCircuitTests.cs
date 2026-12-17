@@ -87,6 +87,16 @@ namespace Wellcome.Dds.Server.Tests.Controllers
 
         [Theory]
         [InlineData(null)]
+        [InlineData("")]
+        public async Task Index_Is404_ForNoIdentifier_WithoutResolvingIdentity(string id)
+        {
+            var result = await sut.Index(id);
+
+            result.Should().BeOfType<NotFoundResult>();
+            A.CallTo(() => identityService.GetIdentity(A<string>._)).MustNotHaveHappened();
+        }
+
+        [Theory]
         [InlineData("b13248169")]
         [InlineData("b19974760_233_0001")]
         [InlineData("PPCRI/A/1")]

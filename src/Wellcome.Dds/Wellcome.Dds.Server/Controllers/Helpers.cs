@@ -40,12 +40,20 @@ namespace Wellcome.Dds.Server.Controllers
         /// <param name="controller"></param>
         /// <returns></returns>
         public async Task<IActionResult> ServeIIIFContent(string container, string path, string contentType,
+            ControllerBase controller) =>
+            await TryServeIIIFContent(container, path, contentType, controller)
+            ?? controller.NotFound($"No IIIF resource found for {path}");
+
+        /// <summary>
+        /// As <see cref="ServeIIIFContent"/>, but null when nothing is stored at the path.
+        /// </summary>
+        public async Task<IActionResult?> TryServeIIIFContent(string container, string path, string contentType,
             ControllerBase controller)
         {            
             var stream = await storage.GetStream(container, path);
             if (stream == null)
             {
-                return controller.NotFound($"No IIIF resource found for {path}");
+                return null;
             }
 
             if (!linkRewriter.RequiresRewriting())
