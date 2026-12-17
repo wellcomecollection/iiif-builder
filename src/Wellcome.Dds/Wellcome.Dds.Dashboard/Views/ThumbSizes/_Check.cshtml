@@ -25,17 +25,24 @@
         <tr>
             <th>DLCS sizes written into the Manifest</th>
             <td>
-                @if (Model.Corrected)
+                @if (!Model.Corrected)
                 {
-                    <span>Yes</span>
-                    @if (Model.CountsDiffer > 0)
-                    {
-                        <small class="text-muted">(except where the number of sizes differs)</small>
-                    }
+                    <div class="text-danger">None: not every image could be matched, so the Manifest has the predicted sizes</div>
+                }
+                else if (Model.SizesDiffer == 0 && Model.CountsDiffer == 0)
+                {
+                    <div>Not needed</div>
                 }
                 else
                 {
-                    <span class="text-danger">No: not every image could be matched</span>
+                    @if (Model.SizesDiffer > 0)
+                    {
+                        <div>Yes, for the @($"{Model.SizesDiffer:n0}") with different sizes</div>
+                    }
+                    @if (Model.CountsDiffer > 0)
+                    {
+                        <div class="text-danger">No, for the @($"{Model.CountsDiffer:n0}") with a different number of sizes: the Manifest has the predicted sizes</div>
+                    }
                 }
             </td>
         </tr>
