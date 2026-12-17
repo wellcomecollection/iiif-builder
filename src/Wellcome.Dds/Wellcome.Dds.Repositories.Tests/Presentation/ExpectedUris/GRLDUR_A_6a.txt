@@ -1,0 +1,13 @@
+# v3/GRLDUR/A/6a
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/canvases/GRLDUR_A_6a---CFOCAL---README.DOC
+https://iiif.wellcomecollection.org/file/GRLDUR_A_6a---CFOCAL---README.DOC
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/canvases/GRLDUR_A_6a---CFOCAL---README.DOC/painting
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/canvases/GRLDUR_A_6a---CFOCAL---README.DOC/painting/anno
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/canvases/GRLDUR_A_6a---RMD---C---SOURCE.DOC
+https://iiif.wellcomecollection.org/file/GRLDUR_A_6a---RMD---C---SOURCE.DOC
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/canvases/GRLDUR_A_6a---RMD---C---SOURCE.DOC/painting
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/canvases/GRLDUR_A_6a---RMD---C---SOURCE.DOC/painting/anno
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/ranges/CFOCAL
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/ranges/RMD
+https://iiif.wellcomecollection.org/presentation/GRLDUR/A/6a/ranges/RMD/C

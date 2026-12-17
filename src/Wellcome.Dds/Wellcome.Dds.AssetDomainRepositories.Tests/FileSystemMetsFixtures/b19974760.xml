@@ -1,0 +1,85 @@
+<mets:mets xmlns:dv="http://dfg-viewer.de/" xmlns:mets="http://www.loc.gov/METS/" xmlns:mods="http://www.loc.gov/mods/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/version17/mets.v1-7.xsd http://www.loc.gov/standards/premis/ http://www.loc.gov/standards/premis/v2/premis-v2-0.xsd http://www.loc.gov/standards/mix/ http://www.loc.gov/standards/mix/mix.xsd">
+  <mets:metsHdr CREATEDATE="2014-06-06T16:00:40">
+    <mets:agent OTHERTYPE="SOFTWARE" ROLE="CREATOR" TYPE="OTHER">
+      <mets:name>Goobi - ugh-1.10-ugh-2.0.0-2-g8f27580 - 18−February−2014</mets:name>
+      <mets:note>Goobi</mets:note>
+    </mets:agent>
+  </mets:metsHdr>
+  <mets:dmdSec ID="DMDLOG_0000">
+    <mets:mdWrap MDTYPE="MODS">
+      <mets:xmlData>
+        <mods:mods>
+          <mods:name type="corporate">
+            <mods:namePart>UBM</mods:namePart>
+          </mods:name>
+          <mods:originInfo>
+            <mods:place>
+              <mods:placeTerm type="code">enk</mods:placeTerm>
+              <mods:placeTerm type="text">London</mods:placeTerm>
+            </mods:place>
+            <mods:publisher>Morgan Brothers</mods:publisher>
+            <mods:publisher>UBM.</mods:publisher>
+            <mods:dateIssued encoding="w3cdtf" keyDate="yes">1859-</mods:dateIssued>
+            <mods:dateIssued encoding="w3cdtf" keyDate="yes">1859</mods:dateIssued>
+            <mods:dateIssued encoding="w3cdtf" keyDate="yes">9999</mods:dateIssued>
+            <mods:dateIssued encoding="w3cdtf" point="start">1859</mods:dateIssued>
+            <mods:dateIssued encoding="w3cdtf" point="end">9999</mods:dateIssued>
+          </mods:originInfo>
+          <mods:titleInfo>
+            <mods:title>The chemist and druggist</mods:title>
+          </mods:titleInfo>
+          <mods:recordInfo>
+            <mods:recordIdentifier source="gbv-ppn">b19974760</mods:recordIdentifier>
+          </mods:recordInfo>
+          <mods:identifier type="ISSN">0009-3033</mods:identifier>
+          <mods:classification authority="WT">Digitised</mods:classification>
+          <mods:language>
+            <mods:languageTerm authority="iso639-2b" type="code">eng</mods:languageTerm>
+          </mods:language>
+          <mods:note type="leader6">a</mods:note>
+          <mods:originInfo>
+            <mods:place>
+              <mods:placeTerm type="text">Wellcome Trust</mods:placeTerm>
+            </mods:place>
+            <mods:publisher>Wellcome Trust</mods:publisher>
+          </mods:originInfo>
+          <mods:physicalDescription>
+            <mods:digitalOrigin>reformatted digital</mods:digitalOrigin>
+          </mods:physicalDescription>
+        </mods:mods>
+      </mets:xmlData>
+    </mets:mdWrap>
+  </mets:dmdSec>
+  <mets:amdSec ID="AMD">
+    <mets:rightsMD ID="RIGHTS">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
+        <mets:xmlData>
+          <dv:rights>
+            <dv:owner>Wellcome Collection</dv:owner>
+            <dv:ownerLogo>http://wellcomelibrary.org/assets/img/wellcome-logo.png</dv:ownerLogo>
+            <dv:ownerSiteURL>http://wellcomelibrary.org</dv:ownerSiteURL>
+            <dv:ownerContact>wdl@wellcome.ac.uk</dv:ownerContact>
+          </dv:rights>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:rightsMD>
+    <mets:digiprovMD ID="DIGIPROV">
+      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVLINKS">
+        <mets:xmlData>
+          <dv:links>
+            <dv:reference>b19974760</dv:reference>
+            <dv:presentation>b19974760</dv:presentation>
+          </dv:links>
+        </mets:xmlData>
+      </mets:mdWrap>
+    </mets:digiprovMD>
+  </mets:amdSec>
+  <!-- Trimmed for the URI invariance tests: the production anchor lists 259 volumes; only volume 233 is kept, the one these fixtures include. -->
+    <mets:structMap TYPE="LOGICAL">
+    <mets:div ADMID="AMD" DMDID="DMDLOG_0000" ID="LOG_0000" LABEL="The chemist and druggist" TYPE="Periodical">
+      <mets:div ID="LOG_0141" LABEL="Volume 233, 1990" ORDER="233" TYPE="PeriodicalVolume">
+        <mets:mptr LOCTYPE="URL" xlink:href="b19974760_233.xml" />
+      </mets:div>
+    </mets:div>
+  </mets:structMap>
+</mets:mets>

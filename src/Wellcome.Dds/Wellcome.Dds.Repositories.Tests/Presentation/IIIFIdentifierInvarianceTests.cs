@@ -126,8 +126,14 @@ namespace Wellcome.Dds.Repositories.Tests.Presentation
             new Fixture("b30777537", Kind.GoobiBNumber, "b30777537_0001", "b30777537_0002", "b30777537_0003"),
             new Fixture("b31630327", Kind.GoobiBNumber),
             new Fixture("b32494361", Kind.GoobiBNumber),
+            new Fixture("b16677298", Kind.GoobiBNumber), // clinical images access condition
+            new Fixture("b18530692", Kind.GoobiBNumber), // restricted images
+            // Chemist and Druggist: one volume, whose METS holds all 26 of its issues (b19974760_233_0004 ...);
+            // the anchor is trimmed to that volume
+            new Fixture("b19974760", Kind.GoobiBNumber, "b19974760_233"),
             new Fixture("ARTCOO/B/15", Kind.BornDigital),
             new Fixture("PPHTH/B/2/89/8/11", Kind.BornDigital),
+            new Fixture("GRLDUR/A/6a", Kind.BornDigital), // files in folders two deep: RMD/C/SOURCE.DOC
             // Synthetic: archive references shaped like other kinds of identifier
             new Fixture("BTEST/1/2", Kind.BornDigital),  // starts with b, like a b number
             new Fixture("INTEST/1/2", Kind.BornDigital), // starts with in, like a Folio instance HRID

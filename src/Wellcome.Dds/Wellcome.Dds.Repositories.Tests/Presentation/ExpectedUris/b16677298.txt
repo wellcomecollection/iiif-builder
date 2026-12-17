@@ -1,0 +1,20 @@
+# v3/b16677298
+https://iiif.wellcomecollection.org/presentation/b16677298
+https://iiif.wellcomecollection.org/pdf/b16677298
+https://iiif.wellcomecollection.org/presentation/b16677298/canvases/b16677298_l0052247.jp2
+https://iiif.wellcomecollection.org/presentation/b16677298/canvases/b16677298_l0052247.jp2/painting
+https://iiif.wellcomecollection.org/presentation/b16677298/canvases/b16677298_l0052247.jp2/painting/anno
+https://iiif.wellcomecollection.org/image/b16677298_l0052247.jp2/full/SIZE/0/default.jpg
+https://iiif.wellcomecollection.org/image/b16677298_l0052247.jp2
+https://iiif.wellcomecollection.org/auth/v2/probe/b16677298_l0052247.jp2
+# v2/b16677298
+https://iiif.wellcomecollection.org/presentation/v2/b16677298
+http://wellcomelibrary.org/service/trackingLabels/b16677298
+https://iiif.wellcomecollection.org/iiif/b16677298-0/access-control-hints-service
+https://iiif.wellcomecollection.org/presentation/v2/b16677298/sequences/s0
+https://iiif.wellcomecollection.org/pdf/b16677298
+https://iiif.wellcomecollection.org/presentation/b16677298/canvases/b16677298_l0052247.jp2
+https://iiif.wellcomecollection.org/presentation/b16677298/canvases/b16677298_l0052247.jp2/painting/anno
+https://iiif.wellcomecollection.org/image/b16677298_l0052247.jp2/full/SIZE/0/default.jpg
+https://iiif.wellcomecollection.org/image/b16677298_l0052247.jp2
+https://iiif.wellcomecollection.org/auth/v2/probe/b16677298_l0052247.jp2
