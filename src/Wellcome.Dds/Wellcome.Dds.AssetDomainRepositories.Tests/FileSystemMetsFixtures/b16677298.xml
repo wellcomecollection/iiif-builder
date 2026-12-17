@@ -1,4 +1,4 @@
-<!-- Obfuscated for the URI invariance tests: the title, structure label, shelfmark, citation, publisher and place are replaced, and checksums zeroed. Identifiers, file names and access conditions are as in production. -->
+<!-- Obfuscated for the URI invariance tests: the title, structure label, shelfmark, citation, publisher and place (text and code) are replaced, and checksums zeroed. Identifiers, file names and access conditions are as in production. -->
 <mets:mets xmlns:mets="http://www.loc.gov/METS/" xmlns:dv="http://dfg-viewer.de/" xmlns:mods="http://www.loc.gov/mods/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OBJID="26464" xsi:schemaLocation="http://www.loc.gov/standards/premis/ http://www.loc.gov/standards/premis/v2/premis-v2-0.xsd http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-7.xsd http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd http://www.loc.gov/standards/mix/ http://www.loc.gov/standards/mix/mix.xsd">
   <mets:metsHdr CREATEDATE="2021-06-04T14:37:39Z">
     <mets:agent OTHERTYPE="SOFTWARE" ROLE="CREATOR" TYPE="OTHER">
@@ -13,7 +13,6 @@
           <mods:note type="preferred citation">Removed for the test fixture</mods:note>
           <mods:originInfo>
             <mods:place>
-              <mods:placeTerm type="code">cau</mods:placeTerm>
               <mods:placeTerm type="text">Removed for the test fixture</mods:placeTerm>
             </mods:place>
             <mods:publisher>Removed for the test fixture</mods:publisher>
