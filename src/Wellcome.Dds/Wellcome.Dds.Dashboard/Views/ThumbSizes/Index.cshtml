@@ -17,13 +17,14 @@
         Last
         @foreach (var d in new[] { 1, 7, 30, 90 })
         {
+            var label = d == 1 ? "1 day" : $"{d} days";
             if (d == Model.Days)
             {
-                <strong>@d days</strong>
+                <strong>@label</strong>
             }
             else
             {
-                @Html.ActionLink($"{d} days", "Index", "ThumbSizes", new { days = d }, null)
+                @Html.ActionLink(label, "Index", "ThumbSizes", new { days = d }, null)
             }
             @(d == 90 ? "" : " | ")
         }
