@@ -35,14 +35,7 @@
                 }
                 else
                 {
-                    @if (Model.SizesDiffer > 0)
-                    {
-                        <div>Yes, for the @($"{Model.SizesDiffer:n0}") with different sizes</div>
-                    }
-                    @if (Model.CountsDiffer > 0)
-                    {
-                        <div class="text-danger">No, for the @($"{Model.CountsDiffer:n0}") with a different number of sizes: the Manifest has the predicted sizes</div>
-                    }
+                    <div>Yes, for the @($"{Model.SizesDiffer + Model.CountsDiffer:n0}") that differ</div>
                 }
             </td>
         </tr>

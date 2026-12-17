@@ -251,7 +251,33 @@ namespace Wellcome.Dds.Repositories.Tests.Presentation
 
             // what the record says about correction is what happened to the Manifest
             ThumbSizes(dds, 1).Should().Be("100,151 200,301");
-            ThumbSizes(dds, 2).Should().Be("100,150 200,300", "a different number of sizes is not corrected");
+            ThumbSizes(dds, 2).Should().Be("100,150", "a different number of sizes is corrected too");
+            ThumbSizes(dds, 0).Should().Be("100,150 200,300");
+        }
+
+        [Fact]
+        public async Task An_image_made_before_the_extra_sizes_lists_only_the_thumbnails_the_DLCS_has()
+        {
+            // b31495588_0001 as built on staging on 17 December 2026: the DDS predicts eight sizes, the DLCS made
+            // the four box sizes, and the thumbs service returns 404 for 880 and 1338 wide
+            var predicted = new List<Size>
+            {
+                S(60, 100), S(119, 200), S(239, 400), S(282, 472), S(420, 703), S(611, 1024), S(880, 1473), S(1338, 2240)
+            };
+            var made = new List<Size> { S(611, 1024), S(239, 400), S(119, 200), S(60, 100) };
+            var dds = DdsManifest(("b31495588_0001.jp2", predicted));
+            var dlcs = DlcsManifest(("b31495588_0001.jp2", made));
+
+            var results = await Decorator(dlcs).UpdateManifestSizesFromExternal(dds, "b31495588", new NullLogger<IIIFBuilder>());
+            var check = ThumbnailSizeComparison.FromDecoratorResults("b31495588", results, DateTime.UtcNow);
+
+            check.CountsDiffer.Should().Be(1);
+            check.Corrected.Should().BeTrue();
+            ThumbSizes(dds, 0).Should().Be("60,100 119,200 239,400 611,1024");
+            var service = (ImageService2)dds.Items![0].Thumbnail![0].Service![0];
+            (service.Width, service.Height).Should().Be((611, 1024), "the service's size is its largest thumbnail");
+            var thumbnail = (IIIF.Presentation.V3.Content.Image)dds.Items[0].Thumbnail![0];
+            thumbnail.Id.Should().EndWith("/full/60,100/0/default.jpg");
         }
 
         [Fact]

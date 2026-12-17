@@ -40,8 +40,8 @@ namespace Wellcome.Dds.IIIFBuilding
         public int SizesDiffer { get; set; }
 
         /// <summary>
-        /// Images where the DLCS made a different number of thumbnails from the prediction. These are never
-        /// corrected: the Manifest keeps the predicted sizes.
+        /// Images where the DLCS made a different number of thumbnails from the prediction. At build time these are
+        /// corrected in the Manifest too, unless <see cref="Corrected"/> is false.
         /// </summary>
         public int CountsDiffer { get; set; }
 
@@ -52,8 +52,8 @@ namespace Wellcome.Dds.IIIFBuilding
         public int Unmatched { get; set; }
 
         /// <summary>
-        /// At build time, whether the DLCS sizes were written into the Manifest for the images whose sizes
-        /// differ. The builder does this only when every image could be matched.
+        /// At build time, whether the DLCS sizes were written into the Manifest for the images that differ, in
+        /// sizes or in number. The builder does this only when every image could be matched.
         /// </summary>
         public bool Corrected { get; set; }
 

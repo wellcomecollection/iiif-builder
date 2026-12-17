@@ -101,7 +101,9 @@ public class ThumbnailSizeDecorator
             if (dlcsThumbService.Sizes.Count != ddsThumbService.Sizes.Count)
             {
                 successResult.CountsDiffer = true;
-                // kept for the record only (ThumbnailSizeCheck); the Manifest keeps the predicted sizes
+                // The Manifest takes the DLCS sizes below, as for SizesDiffer: it must not list a thumbnail the
+                // DLCS doesn't have. Images made before the DDS predicted 282, 420, 880 and 1338 wide (July 2024)
+                // have only the four box sizes, and the thumbs service returns 404 for the others.
                 successResult.ComputedSizes = ddsThumbService.Sizes;
                 successResult.GeneratedSizes = dlcsThumbService.Sizes;
                 continue; // i.e., don't see if SizesDiffer
@@ -138,7 +140,7 @@ public class ThumbnailSizeDecorator
         }
 
         // Only now will we swap in the DLCS sizes in the manifest instead of the computed sizes
-        foreach (var serviceResult in result.Where(r => r.SizesDiffer))
+        foreach (var serviceResult in result.Where(r => r.SizesDiffer || r.CountsDiffer))
         {
             bool canvasesMissing = false;
             if (!ddsCanvases.ContainsKey(serviceResult.AssetIdPart))
