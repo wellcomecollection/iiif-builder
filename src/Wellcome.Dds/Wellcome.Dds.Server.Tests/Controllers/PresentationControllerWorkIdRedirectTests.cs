@@ -355,6 +355,56 @@ namespace Wellcome.Dds.Server.Tests.Controllers
             sut.Response.Headers.CacheControl.ToString().Should().StartWith("public, s-maxage=2592000");
         }
 
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_redirect_escapes_characters_a_Location_header_cannot_carry(string path)
+        {
+            // These were 500s: Kestrel refuses a header with non-ASCII or control characters
+            var accented = await Get(path, "a_\u00e9");
+            var injected = await Get(path, "a_b\r\nX-Injected: 1");
+            var percent = await Get(path, "a_100%"); // or the next request would decode it again
+
+            accented.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}a/%C3%A9");
+            injected.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}a/b%0D%0AX-Injected:%201");
+            percent.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}a/100%25");
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task Only_the_path_s_own_presentation_segment_takes_the_version(string path)
+        {
+            var result = await Get(path, "x_presentation_y");
+
+            result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be($"{Root}/{path}x/presentation/y");
+        }
+
+        [Theory]
+        [MemberData(nameof(Paths))]
+        public async Task A_records_lookup_that_fails_gives_404_not_500(string path)
+        {
+            GivenAMultiVolumeWorkAndASingleVolumeOne();
+            ddsContext.Dispose(); // any query now throws ObjectDisposedException
+
+            var result = await Get(path, "gpd6ycuy");
+
+            result.Should().BeOfType<NotFoundResult>();
+            A.CallTo(() => catalogue.GetWorkByOtherIdentifier(A<string>._)).MustNotHaveHappened();
+        }
+
+        [Theory]
+        [InlineData("b30074976")]
+        [InlineData("b2914615x")]
+        [InlineData("b19974760_233_0024")]
+        [InlineData("b30777537_0002")]
+        [InlineData("PPJLE/A/5/3")]
+        [InlineData("PP/SUL/B/1/7/16")]
+        [InlineData("SAPHY/Z/3/5/21a/2/71")]
+        [InlineData("(no-collection)")]
+        public void Every_identifier_published_today_is_left_as_it_is(string identifier)
+        {
+            PresentationController.PathEscaped(identifier).Should().Be(identifier);
+        }
+
         [Fact]
         public async Task The_canonical_path_redirects_to_the_canonical_path_whatever_version_is_asked_for()
         {

@@ -194,7 +194,18 @@ namespace Wellcome.Dds.Server.Controllers
         private async Task<IActionResult> HandleMissingPresentationResource(DdsIdentity ddsId, Version? pathVersion)
         {
             var id = ddsId.Value;
-            var target = ManifestationRedirect.TargetFor(id, ddsContext.GetManifestationKeysByAnyIdentifier(id));
+            List<ManifestationKey> matches;
+            try
+            {
+                matches = ddsContext.GetManifestationKeysByAnyIdentifier(id);
+            }
+            catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException)
+            {
+                // As for the catalogue below: a failure to find an alternative to what was asked for is still a 404
+                logger.LogWarning(ex, "Could not look up {id} in the manifestations table, so return 404", id.LogSafe());
+                return NotFound();
+            }
+            var target = ManifestationRedirect.TargetFor(id, matches);
             if (target != null)
             {
                 if (target == id)
@@ -264,7 +275,37 @@ namespace Wellcome.Dds.Server.Controllers
         /// The URI of the Manifest or Collection with this identifier, on the canonical path or a version path.
         /// </summary>
         private string PresentationUri(string identifier, Version? pathVersion) =>
-            Versioned(uriPatterns.Manifest(identifier), pathVersion);
+            Versioned(uriPatterns.Manifest(PathEscaped(identifier)), pathVersion);
+
+        /// <summary>
+        /// An identifier made safe for the path of a redirect's Location header. The characters RFC 3986 allows
+        /// in a path segment, and the slashes between segments, are kept as they are, so every identifier
+        /// published today is unchanged; anything else (non-ASCII, controls, spaces, %) is percent-encoded as UTF-8.
+        /// Without this, a request such as /presentation/v3/a_%C3%A9 makes a header Kestrel refuses: a 500.
+        /// </summary>
+        public static string PathEscaped(string identifier)
+        {
+            var escaped = new System.Text.StringBuilder(identifier.Length);
+            foreach (var rune in identifier.EnumerateRunes())
+            {
+                if (rune.IsAscii && IsPathChar((char)rune.Value))
+                {
+                    escaped.Append((char)rune.Value);
+                    continue;
+                }
+                Span<byte> utf8 = stackalloc byte[4];
+                var length = rune.EncodeToUtf8(utf8);
+                for (var i = 0; i < length; i++)
+                {
+                    escaped.Append('%').Append(utf8[i].ToString("X2"));
+                }
+            }
+            return escaped.ToString();
+        }
+
+        // RFC 3986 pchar (unreserved, sub-delims, ':' and '@'), plus '/' between segments; '%' is always encoded
+        private static bool IsPathChar(char c) =>
+            char.IsAsciiLetterOrDigit(c) || "-._~!$&'()*+,;=:@/".IndexOf(c) >= 0;
 
         private static string Versioned(string presentationUri, Version? pathVersion) => pathVersion switch
         {
@@ -1142,14 +1183,17 @@ namespace Wellcome.Dds.Server.Controllers
 
     static class PresentationControllerX
     {
-        public static string AsV2(this string id)
-        {
-            return id.Replace("/presentation/", "/presentation/v2/");
-        }
+        public static string AsV2(this string id) => WithVersion(id, "v2/");
 
-        public static string AsV3(this string id)
+        public static string AsV3(this string id) => WithVersion(id, "v3/");
+
+        // Only the first /presentation/ is the path's own: an identifier can contain the word too
+        // (/presentation/x/presentation/y must become /presentation/v3/x/presentation/y)
+        private static string WithVersion(string id, string version)
         {
-            return id.Replace("/presentation/", "/presentation/v3/");
+            const string presentation = "/presentation/";
+            var at = id.IndexOf(presentation, StringComparison.Ordinal);
+            return at < 0 ? id : id.Insert(at + presentation.Length, version);
         }
     }
 }
