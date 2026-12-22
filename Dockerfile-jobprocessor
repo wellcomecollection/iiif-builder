@@ -28,7 +28,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble
 LABEL maintainer="Donald Gray <donald.gray@digirati.com>,Tom Crane <tom.crane@digirati.com>"
 LABEL org.opencontainers.image.source=https://github.com/wellcomecollection/iiif-builder
 
-RUN apt-get update && apt-get install curl -y
+# apt-get upgrade: take published Ubuntu fixes that the base image does not have yet (e.g. perl CVE-2026-151128)
+RUN apt-get update && apt-get upgrade -y && apt-get install curl -y
 WORKDIR /app
 
 EXPOSE 80
