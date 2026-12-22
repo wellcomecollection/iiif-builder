@@ -31,7 +31,8 @@ LABEL maintainer="Donald Gray <donald.gray@digirati.com>,Tom Crane <tom.crane@di
 LABEL org.opencontainers.image.source=https://github.com/wellcomecollection/iiif-builder
 
 # pdftoppm renders born-digital PDF first pages for /thumb
-RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+# apt-get upgrade: take published Ubuntu fixes that the base image does not have yet (e.g. perl CVE-2026-151128)
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends poppler-utils fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
