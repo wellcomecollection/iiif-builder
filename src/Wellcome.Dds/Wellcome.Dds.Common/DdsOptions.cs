@@ -134,6 +134,14 @@
         /// </summary>
         public int MaximumWaitTimeForDlcsBatchesHours { get; set; } = 48;
 
+        /// <summary>
+        /// Comma-separated archive collections, by the first part of the reference number ("GALTON,PENROSE").
+        /// For works in these collections, if every image file name matches the reference number of one of
+        /// the work's parts, the Manifest is given a Range for each part. Empty or absent: turned off.
+        /// See docs/archive-substructure.md
+        /// </summary>
+        public string? ArchiveSubstructureCollections { get; set; }
+
         // Whether to return IIIF Collections from DB queries
         public bool DynamicCollectionsEnabled { get; set; } = true;
     }

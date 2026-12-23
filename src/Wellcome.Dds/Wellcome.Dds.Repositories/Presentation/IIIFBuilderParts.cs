@@ -1106,6 +1106,38 @@ namespace Wellcome.Dds.Repositories.Presentation
             }
         }
 
+        /// <summary>
+        /// Replace the Manifest's Ranges with one for each of the work's parts that has files.
+        /// Everything here comes from the summaries in work.Parts; no further requests are needed.
+        /// </summary>
+        public void ArchiveSubstructureRanges(
+            Manifest manifest, IManifestation metsManifestation, ArchiveSubstructure substructure)
+        {
+            var manifestationId = metsManifestation.Identifier!.ToString();
+            manifest.Structures = substructure.Parts.Select(partFiles =>
+            {
+                var part = partFiles.Part;
+                // The reference number is needed in the label: many letters have the same title, and
+                // wellcomecollection.org merges adjacent Ranges that have the same label.
+                var title = part.Title.HasText() ? part.Title.StripHtml() : null;
+                var range = new Range
+                {
+                    Id = uriPatterns.Range(manifestationId, partFiles.Key),
+                    Label = Lang.Map("none",
+                        title.HasText() ? $"{title} ({part.ReferenceNumber})" : part.ReferenceNumber!),
+                    Items = partFiles.StorageIdentifiers
+                        .Select(s => new Canvas { Id = uriPatterns.Canvas(manifestationId, s) })
+                        .ToList<IStructuralLocation>()
+                };
+                if (part.Id.HasText() && part.Title.HasText())
+                {
+                    HomePage(range, part);
+                }
+                Metadata(range, part);
+                return range;
+            }).ToList();
+        }
+
         private Range ConvertFirstChildToRoot(Range wdlRoot)
         {
             var newRoot = (Range?) wdlRoot.Items?.FirstOrDefault(r => r is Range);
