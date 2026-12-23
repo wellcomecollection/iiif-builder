@@ -15,11 +15,14 @@ namespace Wellcome.Dds.Catalogue
             return foundIdentifier?.Value;
         }
         
+        /// <summary>
+        /// The immediate parent: see <see cref="Work.PartOf"/> for the order
+        /// </summary>
         public static string? GetParentId(this Work work)
         {
             if (work.PartOf.HasItems())
             {
-                return work.PartOf.Last().Id;
+                return work.PartOf.First().Id;
             }
             return null;
         }

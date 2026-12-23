@@ -21,6 +21,11 @@
         public string? Edition { get; set; }
         public Note[]? Notes { get; set; }
         
+        /// <summary>
+        /// The works this is part of. For an archive this is every level above the work, as a flat list,
+        /// nearest first: the immediate parent is the first entry and the whole collection is the last.
+        /// The entries do not have a PartOf of their own.
+        /// </summary>
         public Work[]? PartOf { get; set; }
         public Work[]? Parts { get; set; }
         public Work[]? PrecededBy { get; set; }
