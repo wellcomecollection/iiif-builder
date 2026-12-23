@@ -116,11 +116,13 @@ Nine works narrowly miss, and would get no Ranges until the data is corrected. T
 Implemented on `feature/archive-substructure`, following the rules above:
 
 - `ArchiveSubstructure` does the matching, and makes no requests. `IIIFBuilder.AddArchiveSubstructure` uses it, after the METS Ranges have been made.
-- `Dds:ArchiveSubstructureCollections` is the setting, a comma-separated list. It is `GALTON,PENROSE` in Staging and Staging-Prod for the dashboard and the workflow processor. It is **not set in Production**: turn it on there once the result has been seen on the website.
+- `Dds:ArchiveSubstructureCollections` is the setting, a comma-separated list. It is `GALTON,PENROSE` in Staging, Staging-Prod and Production, for the dashboard and the workflow processor. A Manifest only changes when it is next rebuilt.
 - The Range id uses the normalised stem, e.g. `/ranges/galton_3_2_1_10`, with no leading zeros.
 - Titles in Range labels have their HTML removed.
 - The metadata request is limited to 10 pages of 100 and 30 seconds. The largest work needs 3 pages.
 
 The matching code was run on the 511 surveyed works: 465 get Ranges, 4,630 in all, and every canvas in those works is in a Range.
 
-Still to do: rebuild some examples in a staging environment, look at them on the website, turn the setting on in Production, and rebuild the 465 works there.
+13 works were rebuilt on staging-prod and checked, and three of them were looked at on a local copy of the website.
+
+Still to do: rebuild the 465 works in Production, starting with one or two.
