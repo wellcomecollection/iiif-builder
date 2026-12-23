@@ -187,19 +187,15 @@ namespace Wellcome.Dds.Repositories
                         }
                     }
                 }
-                // The following walk up the tree is currently only possible for archives, but we won't put it
+                // The following is currently only possible for archives, but we won't put it
                 // in the above condition because it could become available for other types of work later
 
-                var parent = work;
-                while (parent.PartOf.HasItems())
+                var collection = work.GetAncestors().LastOrDefault();
+                if (collection != null)
                 {
-                    parent = parent.PartOf.Last();
-                }
-                if (work.PartOf.HasItems())
-                {
-                    ddsManifestation.CollectionReferenceNumber = parent.ReferenceNumber;
-                    ddsManifestation.CollectionWorkId = parent.Id;
-                    ddsManifestation.CollectionTitle = parent.Title;
+                    ddsManifestation.CollectionReferenceNumber = collection.ReferenceNumber;
+                    ddsManifestation.CollectionWorkId = collection.Id;
+                    ddsManifestation.CollectionTitle = collection.Title;
                 }
 
                 ddsManifestation.SupportsSearch = assets.Any(pf => pf.RelativeAltoPath.HasText());

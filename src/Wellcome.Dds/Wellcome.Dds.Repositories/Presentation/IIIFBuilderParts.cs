@@ -1331,21 +1331,16 @@ namespace Wellcome.Dds.Repositories.Presentation
                     $"({collection.Items.Count} of {work.Parts.Length} child parts are digitised works)");
             }
 
-            var currentWork = work;
+            // In IIIF, each level is in the partOf of the one below it
             var currentIiifResource = iiifResource;
-            while (currentWork != null)
+            foreach (var ancestor in work.GetAncestors())
             {
-                var parentWork = currentWork.PartOf?.LastOrDefault();
-                if (parentWork != null)
+                if (MakePart(ancestor, null) is Collection ancestorCollection)
                 {
-                    if (MakePart(parentWork, null) is Collection parentCollection)
-                    {
-                        currentIiifResource.PartOf ??= new List<ResourceBase>();
-                        currentIiifResource.PartOf.Insert(0, parentCollection);
-                        currentIiifResource = parentCollection;
-                    }
+                    currentIiifResource.PartOf ??= new List<ResourceBase>();
+                    currentIiifResource.PartOf.Insert(0, ancestorCollection);
+                    currentIiifResource = ancestorCollection;
                 }
-                currentWork = parentWork;
             }
         }
 

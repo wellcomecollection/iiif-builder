@@ -21,6 +21,11 @@
         public string? Edition { get; set; }
         public Note[]? Notes { get; set; }
         
+        /// <summary>
+        /// The works this is part of. For an archive this is every level above the work, as a flat list,
+        /// nearest first. It used to be nested, each level having a PartOf of its own, so don't read it
+        /// directly: <see cref="WorkExtensions.GetAncestors"/> handles both.
+        /// </summary>
         public Work[]? PartOf { get; set; }
         public Work[]? Parts { get; set; }
         public Work[]? PrecededBy { get; set; }
