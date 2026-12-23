@@ -15,13 +15,33 @@ namespace Wellcome.Dds.Catalogue
             return foundIdentifier?.Value;
         }
         
+        // Real archives have fewer than 10 levels. This is so that bad data can't make an endless loop.
+        private const int MaxAncestors = 50;
+
+        /// <summary>
+        /// Every level above this work, nearest first: the immediate parent is the first and the whole
+        /// collection is the last. It makes no difference whether the catalogue API gives the levels as a
+        /// flat list, as it does now, or nested, each in the PartOf of the one below, as it used to.
+        /// </summary>
+        public static List<Work> GetAncestors(this Work work)
+        {
+            var ancestors = new List<Work>();
+            var level = work.PartOf;
+            while (level.HasItems() && ancestors.Count < MaxAncestors)
+            {
+                ancestors.AddRange(level);
+                // In a flat list the last entry is the top, and has no PartOf
+                level = level.Last().PartOf;
+            }
+            return ancestors;
+        }
+
+        /// <summary>
+        /// The immediate parent. A series that is only a title has no id, and is not a parent.
+        /// </summary>
         public static string? GetParentId(this Work work)
         {
-            if (work.PartOf.HasItems())
-            {
-                return work.PartOf.Last().Id;
-            }
-            return null;
+            return work.GetAncestors().FirstOrDefault(ancestor => ancestor.Id.HasText())?.Id;
         }
         
         
