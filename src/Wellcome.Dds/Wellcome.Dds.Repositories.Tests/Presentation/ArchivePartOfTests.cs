@@ -66,6 +66,18 @@ namespace Wellcome.Dds.Repositories.Tests.Presentation
         }
 
         [Fact]
+        public void The_Result_Is_The_Same_If_The_Catalogue_Nests_The_Levels()
+        {
+            var correspondence = Level("GALTON/3", "Correspondence");
+            correspondence.PartOf = new[] { Level("GALTON", "Galton Papers") };
+            var letterbooks = Level("GALTON/3/2", "Letterbooks");
+            letterbooks.PartOf = new[] { correspondence };
+
+            BuildChain(letterbooks)
+                .Should().Equal(Archives + "GALTON/3/2", Archives + "GALTON/3", Archives + "GALTON");
+        }
+
+        [Fact]
         public void A_Level_That_Cannot_Be_A_Collection_Is_Skipped()
         {
             BuildChain(

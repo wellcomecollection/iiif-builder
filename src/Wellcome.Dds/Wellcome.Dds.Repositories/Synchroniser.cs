@@ -190,9 +190,9 @@ namespace Wellcome.Dds.Repositories
                 // The following is currently only possible for archives, but we won't put it
                 // in the above condition because it could become available for other types of work later
 
-                if (work.PartOf.HasItems())
+                var collection = work.GetAncestors().LastOrDefault();
+                if (collection != null)
                 {
-                    var collection = work.PartOf.Last();
                     ddsManifestation.CollectionReferenceNumber = collection.ReferenceNumber;
                     ddsManifestation.CollectionWorkId = collection.Id;
                     ddsManifestation.CollectionTitle = collection.Title;

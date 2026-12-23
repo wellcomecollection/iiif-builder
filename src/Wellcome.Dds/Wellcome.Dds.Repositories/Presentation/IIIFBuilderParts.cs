@@ -1299,9 +1299,9 @@ namespace Wellcome.Dds.Repositories.Presentation
                     $"({collection.Items.Count} of {work.Parts.Length} child parts are digitised works)");
             }
 
-            // work.PartOf is every level above this work, nearest first. In IIIF, each is nested in the last.
+            // In IIIF, each level is in the partOf of the one below it
             var currentIiifResource = iiifResource;
-            foreach (var ancestor in work.PartOf.AnyItems())
+            foreach (var ancestor in work.GetAncestors())
             {
                 if (MakePart(ancestor, null) is Collection ancestorCollection)
                 {
