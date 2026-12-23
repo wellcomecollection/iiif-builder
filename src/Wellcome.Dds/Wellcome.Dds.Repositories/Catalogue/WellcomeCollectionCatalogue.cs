@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Utils;
@@ -36,6 +37,19 @@ namespace Wellcome.Dds.Repositories.Catalogue
             "partOf",
             "precededBy",
             "succeededBy"
+        };
+
+        /// <summary>
+        /// What MetadataBuilder uses
+        /// </summary>
+        private readonly string[] metadataIncludes =
+        {
+            "production",
+            "contributors",
+            "notes",
+            "genres",
+            "subjects",
+            "languages"
         };
 
         public WellcomeCollectionCatalogue(
@@ -97,6 +111,27 @@ namespace Wellcome.Dds.Repositories.Catalogue
             return wrp;
         }
 
+        public async Task<Work[]> GetDescendantWorks(string workId, int maxPages, CancellationToken cancellationToken)
+        {
+            var works = new List<Work>();
+            for (var page = 1; page <= maxPages; page++)
+            {
+                var url = $"{options.ApiWorkTemplate}{BuildQueryString(null, null, metadataIncludes, 0)}" +
+                          $"&partOf={Uri.EscapeDataString(workId)}&page={page}";
+                var response = await MakeRequest(url, cancellationToken);
+                var resultPage = await response.Content.ReadFromJsonAsync<WorkResultPage>(cancellationToken);
+                if (resultPage == null || resultPage.TotalPages > maxPages)
+                {
+                    logger.LogWarning("Not loading the {Total} works below {WorkId}: more than {MaxPages} pages",
+                        resultPage?.TotalResults, workId.LogSafe(), maxPages);
+                    return Array.Empty<Work>();
+                }
+                works.AddRange(resultPage.Results ?? Array.Empty<Work>());
+                if (page >= resultPage.TotalPages) break;
+            }
+            return works.ToArray();
+        }
+
         public string GetCatalogueApiUrl(string workId, string[]? include = null)
         {
             var queryString = BuildQueryString(null, null, include, -1);
@@ -110,9 +145,9 @@ namespace Wellcome.Dds.Repositories.Catalogue
             return await response.Content.ReadFromJsonAsync<Work>();
         }
         
-        private async Task<HttpResponseMessage> MakeRequest(string url)
+        private async Task<HttpResponseMessage> MakeRequest(string url, CancellationToken cancellationToken = default)
         {
-            var response = await httpClient.GetAsync(url);
+            var response = await httpClient.GetAsync(url, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 logger.LogWarning("Request to '{url}' returned {statusCode}", url.LogSafe(), response.StatusCode);

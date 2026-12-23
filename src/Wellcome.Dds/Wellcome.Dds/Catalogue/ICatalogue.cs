@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Wellcome.Dds.Catalogue
@@ -32,6 +33,15 @@ namespace Wellcome.Dds.Catalogue
         Task<WorkResultPage?> GetWorkResultPage(string query, string identifiers);
         
         Task<WorkResultPage?> GetWorkResultPage(string query, string identifiers, IEnumerable<string> include, int pageSize);
+
+        /// <summary>
+        /// All the works below this one in an archive hierarchy (not just its immediate parts), with what
+        /// is needed for IIIF metadata.
+        /// </summary>
+        /// <param name="workId">Must be the Catalogue API ID</param>
+        /// <param name="maxPages">If there are more pages of results than this, nothing is returned</param>
+        /// <param name="cancellationToken"></param>
+        Task<Work[]> GetDescendantWorks(string workId, int maxPages, CancellationToken cancellationToken);
 
         string GetCatalogueApiUrl(string workId, string[]? include = null);
         

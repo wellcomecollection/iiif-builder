@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using DlcsWebClient.Config;
 using IIIF.Presentation;
@@ -40,6 +41,9 @@ namespace Wellcome.Dds.Repositories.Presentation
     public class IIIFBuilder : IIIIFBuilder
     {
         private const string DcTypesStillImage = "dctypes:StillImage";
+        // The largest work this applies to has about 200 parts: 3 pages of 100
+        private const int PartsMetadataMaxPages = 10;
+        private static readonly TimeSpan PartsMetadataTimeout = TimeSpan.FromSeconds(30);
         private readonly IDds dds;
         private readonly IMetsRepository metsRepository;
         private readonly IDigitalObjectRepository digitalObjectRepository;
@@ -51,6 +55,7 @@ namespace Wellcome.Dds.Repositories.Presentation
         private readonly PresentationConverter presentation2Converter;
         private readonly ThumbnailSizeDecorator thumbnailSizeDecorator;
         private readonly IIdentityService identityService;
+        private readonly string[] archiveSubstructureCollections;
 
         public IIIFBuilder(
             IDds dds,
@@ -73,6 +78,8 @@ namespace Wellcome.Dds.Repositories.Presentation
             this.logger = logger;
             this.thumbnailSizeDecorator = thumbnailSizeDecorator;
             this.identityService = identityService;
+            archiveSubstructureCollections =
+                ddsOptions.Value.ArchiveSubstructureCollections.SplitByDelimiterIntoArray(',');
 
             if (dlcsOptions.Value.ResourceEntryPoint.IsNullOrWhiteSpace())
             {
@@ -337,7 +344,7 @@ namespace Wellcome.Dds.Repositories.Presentation
                         };
                     }
                     AddCommonMetadata(manifest, work, manifestationMetadata);
-                    BuildManifest(manifest, metsManifestation, manifestationMetadata, state, buildResult);
+                    BuildManifest(manifest, metsManifestation, work, manifestationMetadata, state, buildResult);
                     return manifest;
             }
             throw new NotSupportedException("Unhandled type of Digitised Resource");
@@ -435,6 +442,7 @@ namespace Wellcome.Dds.Repositories.Presentation
         
         private void BuildManifest(Manifest manifest,
             IManifestation metsManifestation,
+            Work work,
             ManifestationMetadata manifestationMetadata,
             State? state, BuildResult buildResult)
         {
@@ -448,6 +456,7 @@ namespace Wellcome.Dds.Repositories.Presentation
             build.Canvases(manifest, metsManifestation, state, buildResult);
             // do this next... both the next two use the manifestStructureHelper
             build.Structures(manifest, metsManifestation); // ranges
+            AddArchiveSubstructure(manifest, metsManifestation, work);
             build.ImprovePagingSequence(manifest);
             build.CheckForCopyAndVolumeStructure(metsManifestation, state);
             build.ManifestLevelAnnotations(manifest, metsManifestation, ddsOptions.BuildWholeManifestLineAnnotations);
@@ -485,6 +494,58 @@ namespace Wellcome.Dds.Repositories.Presentation
         }
         
         
+        /// <summary>
+        /// Where the catalogue describes the parts of an archive work, and the image file names say which
+        /// part each image belongs to, make a Range for each part. See docs/archive-substructure.md
+        /// If anything about the work doesn't fit, the Manifest is left as it was.
+        /// </summary>
+        private void AddArchiveSubstructure(Manifest manifest, IManifestation metsManifestation, Work work)
+        {
+            if (!ArchiveSubstructure.AppliesTo(work, archiveSubstructureCollections)) return;
+            if (!ArchiveSubstructure.CanReplace(manifest.Structures)) return;
+
+            var substructure = ArchiveSubstructure.Match(work, metsManifestation);
+            if (substructure.Parts.Count == 0)
+            {
+                logger.LogInformation("No Ranges from catalogue parts for {Identifier}: {Reason}",
+                    metsManifestation.Identifier, substructure.Reason);
+                return;
+            }
+
+            build.ArchiveSubstructureRanges(manifest, metsManifestation, substructure);
+            AddFullMetadataToRanges(manifest, metsManifestation, work, substructure);
+        }
+
+        /// <summary>
+        /// The Ranges are complete without this, so a failure here must not fail the build.
+        /// </summary>
+        private void AddFullMetadataToRanges(Manifest manifest, IManifestation metsManifestation,
+            Work work, ArchiveSubstructure substructure)
+        {
+            try
+            {
+                using var timeout = new CancellationTokenSource(PartsMetadataTimeout);
+                // As with UpdateManifestSizesFromExternal, an async call from synchronous IIIF building
+                var descendants = Task.Run(async () =>
+                    await catalogue.GetDescendantWorks(work.Id!, PartsMetadataMaxPages, timeout.Token))
+                    .GetAwaiter().GetResult();
+                var descendantsById = descendants.Where(d => d.Id.HasText()).ToLookup(d => d.Id);
+                for (var i = 0; i < substructure.Parts.Count; i++)
+                {
+                    var fullPart = descendantsById[substructure.Parts[i].Part.Id].FirstOrDefault();
+                    if (fullPart != null)
+                    {
+                        build.Metadata(manifest.Structures![i], fullPart);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                logger.LogWarning(e, "Could not load metadata for the parts of {Identifier}; Ranges have titles only",
+                    metsManifestation.Identifier);
+            }
+        }
+
         /// <summary>
         /// Metadata, providers etc that are found on Work-level collections as
         /// well as manifests
