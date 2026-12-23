@@ -1284,11 +1284,13 @@ namespace Wellcome.Dds.Repositories.Presentation
             if (work.Parts.HasItems() && iiifResource is Collection collection)
             {
                 collection.Items = new List<ICollectionItem>();
-                var knownChildManifestations = childManifestationsSource();
+                // More than one can have the same reference: a work digitised twice, or a b number with several volumes.
+                // The part is still listed once, so take the first, by Id so that it is always the same one.
+                var knownChildManifestations = childManifestationsSource().OrderBy(m => m.Id, StringComparer.Ordinal).ToList();
                 foreach (var part in work.Parts)
                 {
                     var manifestationForPart =
-                        knownChildManifestations.SingleOrDefault(m => m.ReferenceNumber == part.ReferenceNumber);
+                        knownChildManifestations.FirstOrDefault(m => m.ReferenceNumber == part.ReferenceNumber);
                     var iiifPart = MakePart(part, manifestationForPart);
                     if (iiifPart != null)
                     {
